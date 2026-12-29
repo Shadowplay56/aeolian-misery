@@ -288,8 +288,13 @@ public final class MiseryGameTests {
         helper.assertValueEqual(player.getHealth(), 14F, "health in the morning");
         Fatigue.slept(player, false);
         helper.assertValueEqual(Fatigue.tiredness(player), 0.0, "tiredness after a night in bed");
-        player.getFoodData().setFoodLevel(0);
-        helper.assertValueEqual(Fatigue.keepsAwake(player), "aeolian.sleep.hungry", "what keeps a starving player awake");
+        player.getFoodData().setFoodLevel(numbers.sleepFood.get());
+        Thirst.setWater(player, Thirst.FULL);
+        helper.assertValueEqual(Fatigue.keepsAwake(player), "aeolian.sleep.hungry", "what keeps somebody awake who would starve in the morning");
+        player.getFoodData().setFoodLevel(numbers.sleepFood.get() + 1);
+        helper.assertTrue(Fatigue.keepsAwake(player) == null, "with a little more they can sleep");
+        Thirst.setWater(player, numbers.sleepWater.get());
+        helper.assertValueEqual(Fatigue.keepsAwake(player), "aeolian.sleep.thirsty", "what keeps somebody awake who would have no water left");
         helper.succeed();
     }
 

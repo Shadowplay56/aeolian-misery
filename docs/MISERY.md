@@ -26,7 +26,7 @@ mod never changes because of it.
 | `darkness` | Nights without a moon and caves are black; the brightness slider does nothing. Whoever walks where it is pitch dark stumbles and gets hurt. Torches burn down, faster in the hand, and rain puts them out. | A torch in the hand gives light. Sneak to feel your way. Lanterns last. |
 | `wounds` | Deep cuts bleed. Long falls break a leg: slow, and every jump hurts. Zombie bites and neglected wounds get infected, which kills. Health comes back very slowly, and only to those who are fed, watered and well. | Bandage, splint, dressing with herbs. Rest beside a fire, fed and watered. |
 | `burden` | Everything weighs something. A heavy load makes slow, then stops running, and drowns you. | Carry less. Go twice. |
-| `fatigue` | After a day and a half awake you nod off. A night's sleep costs food and water. Nobody sleeps while bleeding, freezing or starving. | Sleep every night. A bed is better than a straw mat. |
+| `fatigue` | After a day and a half awake you nod off. A night's sleep costs food and water. Nobody sleeps while bleeding or freezing, or with less food and water than the night takes. | Sleep every night. A bed is better than a straw mat. |
 | `hunger` | The body burns food even at rest, and food gives less. Raw meat makes ill. Without fruit or vegetables you get scurvy, and nothing heals. Hungry, hurt and tired people are weak and slow. | Cook. Store apples and roots for the winter. |
 | `heat` | The midday sun of summers and deserts gives heat stroke. What a desert has in warmth beyond a jungle only counts a quarter, or its nights would kill as well. | Shade, water, travelling at night, no warm clothing. |
 | `monsters` | Always at least hard. They are faster and stronger, come to noise and blood, break doors, and dig through anything softer than stone. Creepers hiss for a second only. Wolves hunt people in winter. | Stone walls. Silence. Bandages. |
@@ -61,6 +61,7 @@ now warns and lets them choose: "Create a new world" (the old one is kept) or "T
 
 - Mobs walked against the post of a support beam for ever, because the game took it for passable. Fixed here in `SupportBeamBlock`. **The normal mod on `main` still has this.**
 - A zombie that digs out a post now brings down the ceiling, like a player would.
+- The user's first night ended in a death nobody could see coming: with 5 food left they slept, woke up with none and starved 8 seconds later. The game only refused to let them sleep at 0. Now it refuses if the night would take all that is left.
 
 ## What was checked
 

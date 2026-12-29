@@ -85,8 +85,9 @@ public final class Fatigue {
     static String keepsAwake(ServerPlayer player) {
         if (Wounds.bleeds(player)) return "aeolian.sleep.bleeding";
         if (player.isFullyFrozen() || player.getPercentFrozen() > 0.6F) return "aeolian.sleep.cold";
-        if (player.getFoodData().getFoodLevel() == 0) return "aeolian.sleep.hungry";
-        if (Thirst.isOn(player) && Thirst.water(player) == 0) return "aeolian.sleep.thirsty";
+        // Whoever has no more than the night costs would wake up starving, without a warning.
+        if (player.getFoodData().getFoodLevel() <= Misery.numbers().sleepFood.get()) return "aeolian.sleep.hungry";
+        if (Thirst.isOn(player) && Thirst.water(player) <= Misery.numbers().sleepWater.get()) return "aeolian.sleep.thirsty";
         return null;
     }
 

@@ -225,7 +225,8 @@ public final class AnimalGameTests {
         helper.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < 0.1 * 0.85 && !Carcass.isCarrying(player), "dragging should be slower, but not carrying");
         player.snapTo(helper.absolutePos(FLOOR.above()).getBottomCenter().add(2, 0, 2));
         double before = carcass.distanceTo(player);
-        helper.runAfterDelay(60, () -> {
+        // Nothing moves in a chunk that isn't awake yet, and with many tests at once that can take a while.
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(helper.getLevel().isPositionEntityTicking(carcass.blockPosition()), "waiting for the chunk")).thenIdle(60).thenExecute(() -> {
             helper.assertTrue(before > 4.5 && carcass.distanceTo(player) < before - 1, "the rope should pull it closer: " + before + " to " + carcass.distanceTo(player));
             drops(helper);
             carcass.dropLeash();
