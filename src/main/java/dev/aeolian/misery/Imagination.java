@@ -59,7 +59,7 @@ public final class Imagination {
     private static final int LASTS = 240;
     /** Ticks of looking until they are sure that nobody is there. */
     private static final int SURE = 12;
-    /** Ticks of looking until the figure is gone, and until they wonder about it. */
+    /** Ticks of looking until the figure is gone. */
     private static final int BLINK = 4;
     /** How far the look may miss the place, as a cosine. */
     private static final double TOWARDS = 0.85;

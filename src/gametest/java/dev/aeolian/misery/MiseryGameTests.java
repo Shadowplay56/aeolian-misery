@@ -323,8 +323,11 @@ public final class MiseryGameTests {
             seconds(player, 200, Imagination::maybe);
             helper.assertTrue(Imagination.now(player) == null, "nobody imagines things before they are really tired");
             Misery.set(player, Misery.TIREDNESS, 1);
-            seconds(player, 5, Imagination::maybe);
-            helper.assertTrue(Imagination.now(player) != null || !player.messages.isEmpty(), "who can't stay awake should imagine something");
+            // There are no trees here, so the figure can't come and it takes another second.
+            seconds(player, 20, who -> {
+                if (Imagination.now(who) == null) Imagination.maybe(who);
+            });
+            helper.assertTrue(Imagination.now(player) != null, "who can't stay awake should imagine something");
         });
 
         // With a cow standing there, it was the cow.

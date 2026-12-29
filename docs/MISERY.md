@@ -58,7 +58,7 @@ The user's idea: whoever doesn't sleep starts to hear things, subtly. Rules for 
 - The game doesn't explain it: no icon, no message in the chat. The guidebook only says "Get enough sleep", and the README keeps quiet about it.
 - "Huh, I could've sworn I heard something" only comes if they look there and nobody is there. With a cow in that place, it was the cow.
 - The figure looks like another player, if there is one, and is gone after a look of a fifth of a second.
-- It starts at 0.6 of the time until they can't stay awake and gets more frequent, up to once in 12 minutes. Staying up from there to the very end (about 12 minutes) brings one in roughly every third case.
+- It starts at 0.6 of the time until they can't stay awake and gets more frequent, up to once in 12 minutes. Staying up from there to the very end (about 14 minutes) brings one in roughly two of five cases.
 - `/aeolian debug imagine twig|steps|name|figure` causes one.
 
 ## Limits known from the start
@@ -90,10 +90,12 @@ The user's idea: whoever doesn't sleep starts to hear things, subtly. Rules for 
 
 ## What was checked
 
-- 25 game tests, one or more for each rule (`MiseryGameTests`), beside the 178 of the normal rules, which run with the numbers of the normal mod.
+- 26 game tests, one or more for each rule (`MiseryGameTests`), beside the 178 of the normal rules, which run with the numbers of the normal mod.
 - `./gradlew runGameTestServer -Phard` plays the 178 with the numbers and rules of Misery. **38 fail, and may:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
 - Looked at in a real client: noon, midnight with and without a moon, a cave, torches in the hand, on the ground and in the rain, all bars and icons, eyelids, bandaging, used-up soil, nine deaths and where they led (always on land), the debug screen.
 - Two real clients over a network connection on one PC: one sees the torch of the other, and gets their own illness, load and speed.
+- Imagination, in a real client: all four kinds, from behind and at the right distance, the thought only after looking there, the figure gone after a look. How it sounds and feels, and two players side by side, only people can tell.
+- **Open:** on 2026-12-29 the user was asked for another world on a server (seed -7293032231955470987, at -75 73 -162), although 32 of 32 directions lead out there by the same code and numbers. The log now says why it asks.
 - 40 zombies digging into a hut: 4 to 5 ms per tick. They were through after 20 seconds.
 - Temperatures in plains, day 1: 8 °C at noon, -5 °C at midnight. A closed hut adds 10, and it hurts below 5. Taiga and snow are no places to start.
-- **Not checked: whether it is fun, and whether a real player survives the first days.** No one has played it yet. Also not checked: `runServer`, which needs the user's consent to Mojang's EULA in this folder.
+- **Not checked: whether it is fun, and whether a real player survives the first days.** The user is finding out. Also not checked: `runServer`, which needs the user's consent to Mojang's EULA in this folder.
