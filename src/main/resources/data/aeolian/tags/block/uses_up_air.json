@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:campfires",
+    "#minecraft:fire",
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "aeolian:primitive_furnace",
+    "aeolian:smouldering_log"
+  ]
+}

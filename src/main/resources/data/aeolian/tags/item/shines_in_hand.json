@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#aeolian:burns_down",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:jack_o_lantern",
+    "minecraft:glowstone",
+    "minecraft:sea_lantern",
+    "minecraft:shroomlight",
+    "minecraft:lava_bucket",
+    "minecraft:end_rod",
+    "minecraft:ochre_froglight",
+    "minecraft:verdant_froglight",
+    "minecraft:pearlescent_froglight"
+  ]
+}

@@ -244,6 +244,16 @@ IMAGES = [
     Image("block/hide_rug", (142, 98, 66)).blobs((226, 214, 196), 5, 4).blobs((110, 72, 46), 4, 3),
     Image("block/scorched_ground", (46, 41, 38)).blobs((33, 30, 28), 9, 2.4).blobs((58, 53, 49), 5, 1.4),
     Image("block/scorched_ground_side", MUD).blobs((112, 84, 60), 9).rect((48, 42, 38), 0, 0, 15, 2).dot((48, 42, 38), (2, 3), (3, 3), (7, 3), (10, 3), (11, 3), (11, 4), (14, 3)),
+    Image("item/bandage").rect((214, 206, 176), 3, 5, 12, 11).line((168, 158, 124), 3, 7, 12, 7).line((168, 158, 124), 3, 9, 12, 9).line((214, 206, 176), 12, 11, 14, 13, 2),
+    Image("item/herb_dressing").rect((214, 206, 176), 3, 5, 12, 11).line((168, 158, 124), 3, 8, 12, 8).oval(FIBRE, 7.5, 8, 3, 2.4).dot((236, 206, 66), (6, 7), (9, 8), (7, 9)),
+    Image("item/splint").line(WOOD, 4, 2, 4, 14, 2).line(WOOD, 10, 2, 10, 14, 2).rect(ROPE, 3, 5, 12, 6).rect(ROPE, 3, 10, 12, 11),
+    Image("block/burnt_torch").rect((84, 64, 42), 7, 8, 8, 15).rect(COAL, 7, 6, 8, 8),
+    Image("block/used_up_soil", (158, 142, 120)).blobs((136, 120, 98), 9).line((104, 90, 72), 1, 3, 6, 5).line((104, 90, 72), 6, 5, 5, 11).line((104, 90, 72), 6, 5, 13, 3).line((104, 90, 72), 5, 11, 12, 13),
+    Image("mob_effect/bleeding").oval((156, 16, 16), 7.5, 10, 4, 4).line((156, 16, 16), 7, 2, 7, 8, 2).dot((226, 120, 120), (6, 9), (6, 10)),
+    Image("mob_effect/broken_leg").line((226, 220, 202), 4, 1, 6, 6, 3).line((226, 220, 202), 9, 9, 8, 14, 3).line((156, 16, 16), 4, 9, 7, 7).line((156, 16, 16), 10, 6, 12, 7),
+    Image("mob_effect/splinted_leg").line((226, 220, 202), 7, 1, 7, 14, 3).line(WOOD, 4, 2, 4, 13).line(WOOD, 12, 2, 12, 13).rect(ROPE, 4, 5, 12, 5).rect(ROPE, 4, 10, 12, 10),
+    Image("mob_effect/fever").line((206, 206, 210), 7, 1, 7, 11, 2).oval((196, 40, 32), 7.5, 12, 2.6, 2.4).line((196, 40, 32), 7, 4, 7, 11, 2),
+    Image("mob_effect/scurvy").oval((196, 96, 96), 7.5, 7.5, 6, 4).rect((240, 236, 214), 4, 6, 5, 8).rect((240, 236, 214), 7, 6, 8, 8).rect((240, 236, 214), 10, 6, 11, 8).dot((156, 16, 16), (6, 9), (9, 9), (9, 10)),
     Image("mob_effect/stomach_illness").oval((122, 143, 60), 7.5, 7.5, 6, 6).dot(COAL, (5, 6), (10, 6)).line(COAL, 5, 11, 7, 10).line(COAL, 8, 10, 10, 11),
 ]
 

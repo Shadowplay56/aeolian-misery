@@ -1,6 +1,8 @@
 package dev.aeolian.core;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import dev.aeolian.misery.Hardship;
+import dev.aeolian.misery.MiseryDefaults;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -14,10 +16,16 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** The one server config. Every balance number belongs in a {@link Preset}, never in code. */
 public final class AeolianConfig {
     /** The independent parts of the mod. Each can be switched off, and the others must cope with that. */
-    public enum Part { WIND, SEASONS, SNOW, FIRE, WATER, EARLYGAME, ANIMALS, CAVES, BODY, FOOD }
+    public enum Part {
+        WIND, SEASONS, SNOW, FIRE, WATER, EARLYGAME, ANIMALS, CAVES, BODY, FOOD,
+        // Only in Misery, see docs/MISERY.md.
+        DARKNESS, WOUNDS, BURDEN, FATIGUE, HUNGER, HEAT, MONSTERS, FARMING, DEATH
+    }
 
     /** One difficulty. A harsher one is a second instance with other defaults. */
     public static final class Preset {
+        /** The numbers of the rules that only Misery has. */
+        public final Hardship hardship;
         public final ModConfigSpec.DoubleValue spring;
         public final ModConfigSpec.DoubleValue summer;
         public final ModConfigSpec.DoubleValue autumn;
@@ -425,7 +433,9 @@ public final class AeolianConfig {
             illnessSeconds = builder.defineInRange("illnessSeconds", 60, 1, 3600);
             illnessDrain = builder.comment("While you are ill, the bar empties this many times faster.").defineInRange("illnessDrain", 5.0, 1, 100);
             boilSeconds = builder.comment("Seconds until water in a clay pot over a fire is safe.").defineInRange("boilSeconds", 30, 1, 3600);
-            builder.pop(2);
+            builder.pop();
+            hardship = new Hardship(builder);
+            builder.pop();
         }
     }
 
@@ -447,7 +457,7 @@ public final class AeolianConfig {
     public static final ModConfigSpec.DoubleValue SNOW_SWEEPS_PER_DAY;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        MiseryDefaults builder = new MiseryDefaults();
         DIMENSIONS = builder.comment("Dimensions with wind, seasons and moving sand.")
                 .defineListAllowEmpty("dimensions", List.of("minecraft:overworld"), () -> "minecraft:overworld",
                         entry -> entry instanceof String name && Identifier.tryParse(name) != null);
@@ -473,9 +483,11 @@ public final class AeolianConfig {
         builder.pop();
 
         PRESET = builder.comment("Which set of balance numbers below is used.")
-                .define("preset", "normal", name -> name instanceof String && PRESETS.containsKey(name));
+                .define("preset", MiseryDefaults.NAME, name -> name instanceof String && PRESETS.containsKey(name));
         builder.push("presets");
         PRESETS.put("normal", new Preset(builder, "normal"));
+        PRESETS.put(MiseryDefaults.NAME, new Preset(builder, MiseryDefaults.NAME));
+        builder.checkAllUsed();
         builder.pop();
         SPEC = builder.build();
     }
@@ -509,6 +521,11 @@ public final class AeolianConfig {
                 changed.add(String.join(".", value.getPath()) + " = " + value.get() + " (default " + value.getDefault() + ")");
             }
         }
+    }
+
+    /** For tests: plays with these numbers from now on. */
+    public static void usePreset(String name) {
+        PRESET.set(name);
     }
 
     public static Preset preset() {

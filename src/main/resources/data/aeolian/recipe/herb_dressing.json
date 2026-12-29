@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "aeolian:bandage",
+    "#aeolian:healing_herbs",
+    "#aeolian:healing_herbs"
+  ],
+  "result": {
+    "id": "aeolian:herb_dressing"
+  }
+}

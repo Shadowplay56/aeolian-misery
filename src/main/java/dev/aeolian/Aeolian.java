@@ -11,6 +11,7 @@ import dev.aeolian.earlygame.EarlyGame;
 import dev.aeolian.earlygame.Iron;
 import dev.aeolian.fire.BurntLand;
 import dev.aeolian.food.Food;
+import dev.aeolian.misery.Misery;
 import dev.aeolian.seasons.Seasons;
 import dev.aeolian.snow.Snow;
 import dev.aeolian.water.Puddles;
@@ -28,7 +29,8 @@ public final class Aeolian {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Aeolian(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, AeolianConfig.SPEC);
+        // Its own file, so it never reads the settings of the normal mod.
+        container.registerConfig(ModConfig.Type.SERVER, AeolianConfig.SPEC, MOD_ID + "-misery-server.toml");
         ChunkData.TYPES.register(modBus);
         EarlyGame.register(modBus);
         Iron.register(modBus);
@@ -42,6 +44,7 @@ public final class Aeolian {
         Food.register(modBus);
         Animals.register(modBus);
         Caves.register(modBus);
+        Misery.register(modBus);
     }
 
     public static Identifier id(String path) {

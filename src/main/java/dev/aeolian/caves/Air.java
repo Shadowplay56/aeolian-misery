@@ -140,7 +140,7 @@ public final class Air {
         return FAR;
     }
 
-    private static boolean isAir(ServerLevel level, BlockPos pos, BlockState state) {
+    static boolean isAir(ServerLevel level, BlockPos pos, BlockState state) {
         return state.isAir() || state.getFluidState().isEmpty() && !state.isCollisionShapeFullBlock(level, pos);
     }
 
@@ -180,7 +180,9 @@ public final class Air {
         ServerLevel level = player.level();
         AeolianConfig.Preset preset = AeolianConfig.preset();
         List<BlockPos> candles = new ArrayList<>();
-        boolean bad = distance(level, BlockPos.containing(player.getEyePosition()), preset.airReach.get(), candles) == FAR;
+        BlockPos eyes = BlockPos.containing(player.getEyePosition());
+        boolean smoke = Smoke.fills(level, eyes);
+        boolean bad = distance(level, eyes, preset.airReach.get(), candles) == FAR || smoke;
         for (BlockPos candle : candles.subList(0, Math.min(CANDLES, candles.size()))) burn(level, candle);
 
         double before = exposure(player);
@@ -192,7 +194,7 @@ public final class Air {
         double now = after(before, bad, 1);
         if (now != before) player.setData(EXPOSURE, now);
         if (bad && now >= preset.airBird.get()) warnByBird(player, before < preset.airBird.get());
-        if (before < preset.airDims.get() && now >= preset.airDims.get()) player.sendOverlayMessage(Component.translatable("aeolian.air.bad"));
+        if (before < preset.airDims.get() && now >= preset.airDims.get()) player.sendOverlayMessage(Component.translatable(smoke ? "aeolian.air.smoke" : "aeolian.air.bad"));
         Weight.slow(player, SLOW, now >= preset.airSlows.get(), preset.airSpeed.get());
         if (now >= 1 && player.tickCount / TICKS % preset.airDamageSeconds.get() == 0) player.hurtServer(level, level.damageSources().source(DAMAGE), preset.airDamage.get().floatValue());
     }

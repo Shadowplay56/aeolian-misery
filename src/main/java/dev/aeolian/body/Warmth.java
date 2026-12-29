@@ -85,7 +85,7 @@ public final class Warmth {
         return player.isInWaterOrRain() ? felt - preset.wetCold.get() : felt;
     }
 
-    private static double clothing(ServerPlayer player) {
+    public static double clothing(ServerPlayer player) {
         AeolianConfig.Preset preset = AeolianConfig.preset();
         double degrees = 0;
         for (EquipmentSlot slot : EquipmentSlotGroup.ARMOR) {

@@ -4,6 +4,7 @@ import dev.aeolian.Aeolian;
 import dev.aeolian.core.AeolianConfig;
 import dev.aeolian.core.AeolianServer;
 import dev.aeolian.core.PlacedBlocks;
+import dev.aeolian.misery.Monsters;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -72,6 +73,7 @@ final class Felling {
         List<BlockPos> blocks = new ArrayList<>(logs);
         blocks.addAll(leaves);
         blocks.sort(Comparator.comparingInt((BlockPos pos) -> pos.getY()).reversed());
+        Monsters.treeFalls(level, cut);
         level.addFreshEntity(FallingTree.of(level, cut, blocks, x * x + z * z < 0.01 ? 0 : Math.atan2(z, x)));
     }
 

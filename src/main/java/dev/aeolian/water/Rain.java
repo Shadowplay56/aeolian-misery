@@ -17,7 +17,7 @@ public final class Rain {
     private Rain() {}
 
     /** Whether rain falls through this block when it rains. Not where it is snow right now. */
-    private static boolean fallsThrough(ServerLevel level, BlockPos pos) {
+    public static boolean fallsThrough(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
         if (chunk == null || chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX() & 15, pos.getZ() & 15) >= pos.getY()) return false;
         return Climate.precipitation(level, pos, level.getBiome(pos).value().getPrecipitationAt(pos, level.getSeaLevel())) == Biome.Precipitation.RAIN;

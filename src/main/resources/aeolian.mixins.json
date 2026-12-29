@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
+    "BaseTorchBlockMixin",
     "CraftingMenuMixin",
+    "CreeperAccessor",
     "FireBlockMixin",
     "FoodDataAccessor",
     "FoodDataMixin",
@@ -15,6 +17,7 @@
     "SpreadingSnowyBlockMixin"
   ],
   "client": [
+    "LightmapRenderStateExtractorMixin",
     "WeatherEffectRendererMixin"
   ],
   "injectors": {

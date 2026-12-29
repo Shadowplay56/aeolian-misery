@@ -3,6 +3,7 @@ package dev.aeolian.body;
 import com.mojang.serialization.Codec;
 import dev.aeolian.Aeolian;
 import dev.aeolian.core.AeolianConfig;
+import dev.aeolian.misery.Burden;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -53,7 +54,8 @@ public final class Weight {
 
     /** Whether this player is in deep water and too heavy to swim. */
     public static boolean sinks(Player player) {
-        return Thirst.isOn(player) && !player.getAbilities().flying && !player.isPassenger() && isDeep(player) && worn(player) > AeolianConfig.preset().sinkWeight.get();
+        return Thirst.isOn(player) && !player.getAbilities().flying && !player.isPassenger() && isDeep(player)
+                && (worn(player) > AeolianConfig.preset().sinkWeight.get() || Burden.sinks(player));
     }
 
     /** Somebody who swims at the surface has little water above their feet, but more below. */

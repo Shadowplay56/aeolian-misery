@@ -5,7 +5,7 @@ plugins {
 
 version = mod_version
 group = mod_group_id
-base.archivesName = mod_id
+base.archivesName = "${mod_id}-misery"
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
@@ -41,6 +41,8 @@ neoForge {
             gameDirectory = layout.buildDirectory.dir('gametest')
             // -Ptests=REGEX runs only the tests whose whole name matches.
             systemProperty 'aeolian.tests', providers.gradleProperty('tests').getOrElse('.*')
+            // -Phard plays the tests of the normal rules with the numbers and rules of Misery. Some must fail, because they name a number.
+            systemProperty 'aeolian.hard', providers.gradleProperty('hard').map { 'true' }.getOrElse('false')
         }
         configureEach {
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id

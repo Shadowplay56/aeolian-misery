@@ -1,7 +1,12 @@
 {
   "values": [
     "aeolian:bad_air",
+    "aeolian:bleeding",
+    "aeolian:broken_leg",
+    "aeolian:fever",
+    "aeolian:heat",
     "aeolian:punched_log",
+    "aeolian:stumble",
     "aeolian:thirst"
   ]
 }

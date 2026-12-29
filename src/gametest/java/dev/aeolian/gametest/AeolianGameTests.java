@@ -23,6 +23,8 @@ import dev.aeolian.earlygame.IronGameTests;
 import dev.aeolian.earlygame.ProgressionGameTests;
 import dev.aeolian.fire.WildfireGameTests;
 import dev.aeolian.food.FoodGameTests;
+import dev.aeolian.misery.MiseryEnvironment;
+import dev.aeolian.misery.MiseryGameTests;
 import dev.aeolian.seasons.SeasonGameTests;
 import dev.aeolian.snow.SnowGameTests;
 import dev.aeolian.water.PuddleGameTests;
@@ -38,11 +40,13 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -124,6 +128,7 @@ public final class AeolianGameTests {
     @SubscribeEvent
     static void onStarted(ServerStartedEvent event) {
         if (!(event.getServer() instanceof GameTestServer)) return;
+        MiseryEnvironment.usual();
         AeolianConfig.toggle(Part.SNOW).set(false);
         AeolianConfig.preset().collapseChance.set(1.0);
     }
@@ -131,12 +136,18 @@ public final class AeolianGameTests {
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, helper -> TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), test)));
+        event.register(Registries.TEST_FUNCTION, helper -> MiseryGameTests.TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), test)));
+        event.register(Registries.TEST_ENVIRONMENT_DEFINITION_TYPE, helper -> helper.register(Aeolian.id("misery"), MiseryEnvironment.CODEC));
     }
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(Aeolian.id("default"));
-        for (String name : TESTS.keySet()) {
+        register(event, event.registerEnvironment(Aeolian.id("default")), TESTS);
+        register(event, event.registerEnvironment(Aeolian.id("misery"), MiseryEnvironment.INSTANCE), MiseryGameTests.TESTS);
+    }
+
+    private static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Map<String, Consumer<GameTestHelper>> tests) {
+        for (String name : tests.keySet()) {
             if (!name.matches(System.getProperty("aeolian.tests", ".*"))) continue;
             event.registerTest(Aeolian.id(name), new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, Aeolian.id(name)),
                     new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 3000, 0, true)));
@@ -425,14 +436,15 @@ public final class AeolianGameTests {
     }
 
     private static void changedSettings(GameTestHelper helper) {
-        String snow = "modules.snow = false (default true)"; // see onStarted
-        String caves = "presets.normal.caves.chance = 1.0 (default 0.25)";
-        helper.assertValueEqual(AeolianConfig.changedSettings(), List.of(snow, caves), "changed settings in a fresh config");
+        // The test server itself has changed a few, see onStarted.
+        List<String> before = AeolianConfig.changedSettings();
+        helper.assertTrue(before.containsAll(List.of("modules.snow = false (default true)", "presets.normal.caves.chance = 1.0 (default 0.25)")), "changed settings of the test server: " + before);
         AeolianConfig.DAYS_PER_SEASON.set(30);
         AeolianConfig.preset().winter.set(-40.0);
         try {
-            helper.assertValueEqual(List.copyOf(new TreeSet<>(AeolianConfig.changedSettings())),
-                    List.of("daysPerSeason = 30 (default 24)", snow, caves, "presets.normal.temperature.winter = -40.0 (default -24.0)"), "changed settings");
+            List<String> added = new ArrayList<>(AeolianConfig.changedSettings());
+            added.removeAll(before);
+            helper.assertValueEqual(List.copyOf(new TreeSet<>(added)), List.of("daysPerSeason = 30 (default 24)", "presets.normal.temperature.winter = -40.0 (default -24.0)"), "changed settings");
         } finally {
             AeolianConfig.DAYS_PER_SEASON.set(24);
             AeolianConfig.preset().winter.set(-24.0);
