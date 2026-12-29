@@ -63,6 +63,13 @@ now warns and lets them choose: "Create a new world" (the old one is kept) or "T
 - A zombie that digs out a post now brings down the ceiling, like a player would.
 - The user's first night ended in a death nobody could see coming: with 5 food left they slept, woke up with none and starved 8 seconds later. The game only refused to let them sleep at 0. Now it refuses if the night would take all that is left.
 
+## Other terrain and other mods (2026-12-29)
+
+- **Nothing here needs vanilla terrain.** The mod only asks for heights, biomes and the height of the sea. Tried in a real client in a world 1,024 blocks high with smooth mountains: snow and avalanches work, 1.8 to 2.3 ms per tick, longest 19.
+- **On high mountains avalanches stop half way.** One that started at height 376 ended at 285, on a slope that goes on to 157, because it had run over 3,000 columns (`largest`). With `largestSlab` 1000 and `largest` 20000 it was still running after 7,000 columns, at the same cost. The defaults are unchanged so far.
+- **Terrain Diffusion**, not tried: the original is for Fabric only, `rmmh/terrain-diffusion-vulkan` says it runs on NeoForge 26.1 to 26.4. Its biomes already count the height, so `coolingPer100Blocks` would count it twice. Its biomes come from a neural network, so the look of `Start` at the land 3,000 blocks around may take long.
+- **Mods that change the same things**, by reading their 26.1.2 files, not by playing: Serene Seasons and Ecliptic Seasons (seasons, rain, snow), Snow! Real Magic! (snow layers), Tough As Nails, Homeostatic and other thirst or temperature mods. Lithium, Iris, BadOptimizations, More Culling, Distant Horizons and Supplementaries touch some of the same methods, but replace nothing we use.
+
 ## What was checked
 
 - 25 game tests, one or more for each rule (`MiseryGameTests`), beside the 176 of the normal rules, which run with the numbers of the normal mod.
