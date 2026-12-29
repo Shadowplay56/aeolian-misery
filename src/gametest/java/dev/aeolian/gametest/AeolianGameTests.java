@@ -250,14 +250,16 @@ public final class AeolianGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos start = new BlockPos(2, 5, 2);
         BlockPos end = new BlockPos(2, 1, 2);
-        helper.setBlock(end.below(), Blocks.STONE);
-        place(helper, Items.SAND, start);
-        helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "placed sand should be tracked before it falls");
-        helper.succeedWhen(() -> {
-            helper.assertBlockPresent(Blocks.SAND, end);
-            helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(end)), "sand should still be tracked where it landed");
-            helper.setBlock(start, Blocks.STONE);
-            helper.assertFalse(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "the old spot should be forgotten");
+        ProgressionGameTests.whenAwake(helper, end, () -> {
+            helper.setBlock(end.below(), Blocks.STONE);
+            place(helper, Items.SAND, start);
+            helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "placed sand should be tracked before it falls");
+            helper.succeedWhen(() -> {
+                helper.assertBlockPresent(Blocks.SAND, end);
+                helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(end)), "sand should still be tracked where it landed");
+                helper.setBlock(start, Blocks.STONE);
+                helper.assertFalse(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "the old spot should be forgotten");
+            });
         });
     }
 
