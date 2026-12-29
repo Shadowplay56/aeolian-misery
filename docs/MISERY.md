@@ -73,7 +73,7 @@ The user's idea: whoever doesn't sleep starts to hear things, subtly. Rules for 
 
 ## Found on the way
 
-- Mobs walked against the post of a support beam for ever, because the game took it for passable. Fixed here in `SupportBeamBlock`. **The normal mod on `main` still has this.**
+- Mobs walked against the post of a support beam for ever, because the game took it for passable. Fixed in `SupportBeamBlock`, since 2026-12-30 on `main` too.
 - A zombie that digs out a post now brings down the ceiling, like a player would.
 - The user's first night ended in a death nobody could see coming: with 5 food left they slept, woke up with none and starved 8 seconds later. The game only refused to let them sleep at 0. Now it refuses if the night would take all that is left.
 
