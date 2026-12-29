@@ -1,8 +1,7 @@
 {
   "values": [
     "#aeolian:burns_down",
-    "minecraft:lantern",
-    "minecraft:soul_lantern",
+    "#minecraft:lanterns",
     "minecraft:jack_o_lantern",
     "minecraft:glowstone",
     "minecraft:sea_lantern",

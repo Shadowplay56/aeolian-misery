@@ -5,7 +5,8 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Wind that moves sand, snow and leaves, seasons that change the world, and a slow, tactile early game.
+The hard version of Aeolian: seasons, wind and a slow early game, and a world that wants you dead.
+Never install it together with the normal Aeolian.
 '''
 
 [[mixins]]

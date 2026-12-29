@@ -1,4 +1,6 @@
-# Aeolian
+# Aeolian: Misery
+
+**This folder is the branch `misery`, a hard version of the mod, in a git worktree of `../aeolian`. Its rules, limits and checks are in `docs/MISERY.md`.** Fixes for both versions go to `main` first and are merged from there, never the other way.
 
 NeoForge mod for Minecraft 26.1.2 (Java 25). The rules are in `docs/DESIGN.md`, the state of the work in `docs/PROGRESS.md`.
 
@@ -40,6 +42,8 @@ NeoForge mod for Minecraft 26.1.2 (Java 25). The rules are in `docs/DESIGN.md`, 
 - Animals in tests get `removeFreeWill()` unless their own will is what is tested. A plate of `AnimalGameTests` is 5x5, because the next one is six blocks away.
 - Test plates land in another place each time, and puddles depend on the place. So a puddle test digs its own hollow, and a new test must pass several runs in a row.
 - A new vanilla-style way to get something must pass `ProgressionGameTests`. New hand work in the world gets a rule there and its own test in `EarlyGameTests`.
+- New rules of Misery go into `dev.aeolian.misery`: numbers in `Hardship`, a switch in `Part`, harsher values of old numbers in `MiseryDefaults`. Ask `Misery.isOn(player, part)`, which knows about creative mode and Peaceful. Each needs something that helps against it, a message the first time and a test in `MiseryGameTests`.
+- The tests of the normal rules run with the preset `normal`, those of Misery in their own environment (`MiseryEnvironment`). `-Phard` runs all with Misery, see `docs/MISERY.md` for what may fail.
 - What only a client can do goes into `dev.aeolian.client`. JEI is optional: only `dev.aeolian.compat` may use its classes.
 - Mixins only when there is no hook; list each with its reason in `docs/MIXINS.md`. `docs/ASSETS.md` lists the placeholder textures; `python tools/textures.py` draws them.
 - Write everything from scratch. No code or assets from Serene Seasons, Tough As Nails, GPL/LGPL mods or Better Than Wolves.

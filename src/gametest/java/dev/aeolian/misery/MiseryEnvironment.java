@@ -24,6 +24,8 @@ public final class MiseryEnvironment implements TestEnvironmentDefinition<Diffic
     private static void turn(boolean on) {
         AeolianConfig.usePreset(on ? MiseryDefaults.NAME : "normal");
         for (Part part : PARTS) AeolianConfig.toggle(part).set(on);
+        // Loose ceilings always fall on the test server.
+        AeolianConfig.preset().collapseChance.set(1.0);
     }
 
     @Override

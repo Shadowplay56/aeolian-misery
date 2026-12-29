@@ -130,7 +130,6 @@ public final class AeolianGameTests {
         if (!(event.getServer() instanceof GameTestServer)) return;
         MiseryEnvironment.usual();
         AeolianConfig.toggle(Part.SNOW).set(false);
-        AeolianConfig.preset().collapseChance.set(1.0);
     }
 
     @SubscribeEvent

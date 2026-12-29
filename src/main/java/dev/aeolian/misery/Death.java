@@ -17,9 +17,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,14 +31,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Whoever dies wakes up weak and somewhere else. No bed changes that, and nobody knows where they are. */
 @EventBusSubscriber(modid = Aeolian.MOD_ID)
 final class Death {
     /** Places to look at until one isn't in the sea. */
     private static final int TRIES = 24;
-    /** The message that switches off the coordinates on the debug screen. */
-    private static final byte HIDE_COORDINATES = 22;
+    private static final int TICKS = 20;
 
     /** Where each dead player will wake up. Looked for while they read how they died. */
     private static final Map<UUID, CompletableFuture<Vec3>> WAKES = new HashMap<>();
@@ -88,7 +90,6 @@ final class Death {
     @SubscribeEvent
     static void onWoke(PlayerEvent.PlayerRespawnEvent event) {
         if (event.isEndConquered() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        hideCoordinates(player);
         if (Misery.isOn(player, Part.DEATH)) weaken(player);
     }
 
@@ -103,20 +104,17 @@ final class Death {
 
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        hideCoordinates(player);
-        if (Misery.isOn(player, Part.DEATH)) Misery.explain(player, "welcome");
+        if (event.getEntity() instanceof ServerPlayer player && Misery.isOn(player, Part.DEATH)) Misery.explain(player, "welcome");
     }
 
+    /** Also for somebody who comes back from creative mode. */
     @SubscribeEvent
-    static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) hideCoordinates(player);
-    }
-
-    private static void hideCoordinates(ServerPlayer player) {
-        if (!Misery.isOn(player, Part.DEATH)) return;
-        player.setReducedDebugInfo(true);
-        player.connection.send(new ClientboundEntityEventPacket(player, HIDE_COORDINATES));
+    static void hideCoordinates(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % TICKS != 0) return;
+        boolean hide = Misery.isOn(player, Part.DEATH) || player.level().getGameRules().get(GameRules.REDUCED_DEBUG_INFO);
+        if (player.isReducedDebugInfo() == hide) return;
+        player.setReducedDebugInfo(hide);
+        player.connection.send(new ClientboundEntityEventPacket(player, hide ? EntityEvent.REDUCED_DEBUG_INFO : EntityEvent.FULL_DEBUG_INFO));
     }
 
     /** A bed is for sleeping. */

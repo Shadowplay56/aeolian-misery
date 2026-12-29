@@ -1,8 +1,28 @@
-# Aeolian
+# Aeolian: Misery
 
-A survival overhaul for Minecraft 26.1.2 on NeoForge: wind that really moves sand, snow and leaves, seasons that change the world, and a slow, tactile early game.
+The hard version of Aeolian, a survival overhaul for Minecraft 26.1.2 on NeoForge. Same world, but it wants you dead: black nights, wounds that bleed and fester, loads that slow you down, scurvy, heat stroke, zombies that dig through wooden walls, and no way back to your bed when you die.
 
-Few simple rules, visible consequences: you should always be able to see why something happened and what would have prevented it.
+It is meant to be as hard as Better Than Wolves, and still fair: every danger has something a careful player can do about it, and you should always be able to see what killed you.
+
+**Never install it together with the normal Aeolian.** It is the same mod with other rules. A world can go from normal to Misery, but not back.
+
+## What makes it hard
+
+- **Darkness.** Nights without a moon and caves are black, whatever your brightness slider says. Walk where it is pitch dark and you stumble. A torch in the hand lights the way, but torches burn down, and rain puts them out. Lanterns last.
+- **Wounds.** Cuts bleed until you bandage them. Falls break legs. Bites and neglected wounds get infected, and that kills. Health comes back slowly, and only if you are fed, watered and well.
+- **Burden.** Everything weighs something. Too much makes you slow, then stops you from running, then drowns you.
+- **Sleep.** Stay up too long and you nod off on your feet. A night costs food and water.
+- **Hunger.** Food gives less, your body burns more. Raw meat makes ill. Without fruit and vegetables you get scurvy.
+- **Heat.** Summers and deserts give heat stroke. Look for shade and water, or travel at night.
+- **Monsters** are stronger and come to noise and blood. Zombies break doors and dig through everything softer than stone. Creepers hardly hiss. Wolves hunt people in winter.
+- **Farming.** Crops grow at a quarter of the speed and use up the soil. Bone meal only feeds the soil. Wild animals run away until you feed them.
+- **Fire** in a closed room uses up the air. Leave a door or a hole in the roof.
+- **Death.** You wake up weak, 800 to 2000 blocks from where the world begins, and nobody tells you where. Beds don't change that.
+- Nearly every number of the normal mod is harsher as well: colder winters, weaker ceilings, thinner ice, less from every plant, rock and animal.
+
+The first time something happens to you, the chat says what it is and what helps. Two bars above your hearts show how tired you are and how heavy your load is. On Peaceful the rules about the body and the monsters rest.
+
+**The first day:** find a place with trees, not snow. Make a fire and boil water before it gets dark. Build a closed hut with a door, and stay in it at night. Collect plant fibre, because four of them make a bandage.
 
 **Start a new world.** Aeolian protects what players build by remembering every block they place. It can't know what was built before it was installed, so in an old world, wind, snow and cave-ins may damage existing builds. Loose stones, sticks and dead desert trees also only appear in land that is generated with Aeolian installed.
 
@@ -10,7 +30,7 @@ Few simple rules, visible consequences: you should always be able to see why som
 
 Minecraft 26.1.2 with NeoForge 26.1.2.130 or later. In multiplayer, the server and every player need the mod. JEI is optional and gets pages for everything that is done by hand.
 
-## What it does
+## The world, as in the normal mod
 
 - **Wind.** Desert dunes form, travel, bury villages and uncover them again. Villagers dig out their doors. Snow and fallen leaves drift too.
 - **Seasons**, 24 days each. The temperature follows biome, season, height and time of day. Leaves turn, fall and come back. Crops only grow where it is warm enough, or in a greenhouse: under glass, near something warm.
@@ -33,7 +53,7 @@ Before the first winter you need warm clothing, a fire, and food that keeps.
 
 ## Settings
 
-`config/aeolian-server.toml` holds every number of the balance, each with an explanation. Each part of the mod can be switched off there on its own, under `modules`. When a new version changes a default, an existing file keeps the old value. At startup the log lists every setting that differs from the current default.
+`config/aeolian-misery-server.toml` holds every number of the balance, each with an explanation. `preset = "normal"` brings back the numbers of the normal mod. Each part of the mod can be switched off there on its own, under `modules`. When a new version changes a default, an existing file keeps the old value. At startup the log lists every setting that differs from the current default.
 
 `gore` is each player's own setting, in the game under Mods.
 
@@ -46,6 +66,8 @@ They need operator rights.
 | `/aeolian season get`, `season set winter 10` | Shows or sets the season and its day |
 | `/aeolian wind get`, `wind set 45 1`, `wind set natural` | Shows the wind, sets its direction in degrees and strength from 0 to 1, or lets it blow by itself again |
 | `/aeolian simulate 50` | Lets the wind around you do the work of many days at once |
+| `/aeolian debug body` | Your load, tiredness, infection and heat, and how fast you walk and work |
+| `/aeolian debug body fever` | Gives you this trouble, to try it out: `bleeding`, `leg`, `infection`, `fever`, `tired`, `exhausted`, `scurvy`, `overheated`. `none` takes all away |
 | `/aeolian perf` | How long Aeolian takes per tick |
 | `/aeolian debug temperature`, `stability`, `air`, `heightmap`, `built` | What the mod thinks about the place where you are, or the block you look at |
 | `/aeolian debug markbuilt <from> <to>` | Protects everything in a box as if players had built it. This helps for builds from before the mod |
@@ -56,4 +78,4 @@ All changes to the world share 3 ms per tick (`tickBudgetMs`). What doesn't fit 
 
 ## Credits
 
-Ideas for the slow early game come from Better Than Wolves. The dunes follow the model of B. T. Werner, "Eolian dunes: computer simulations and attractor interpretation" (Geology, 1995). Aeolian uses no code or assets of other mods.
+Ideas for the slow early game, and for how unforgiving this version is, come from Better Than Wolves. The dunes follow the model of B. T. Werner, "Eolian dunes: computer simulations and attractor interpretation" (Geology, 1995). Aeolian uses no code or assets of other mods.

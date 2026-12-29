@@ -28,7 +28,7 @@ mod never changes because of it.
 | `burden` | Everything weighs something. A heavy load makes slow, then stops running, and drowns you. | Carry less. Go twice. |
 | `fatigue` | After a day and a half awake you nod off. A night's sleep costs food and water. Nobody sleeps while bleeding, freezing or starving. | Sleep every night. A bed is better than a straw mat. |
 | `hunger` | The body burns food even at rest, and food gives less. Raw meat makes ill. Without fruit or vegetables you get scurvy, and nothing heals. Hungry, hurt and tired people are weak and slow. | Cook. Store apples and roots for the winter. |
-| `heat` | The midday sun of summers and deserts gives heat stroke. | Shade, water, travelling at night, no warm clothing. |
+| `heat` | The midday sun of summers and deserts gives heat stroke. What a desert has in warmth beyond a jungle only counts a quarter, or its nights would kill as well. | Shade, water, travelling at night, no warm clothing. |
 | `monsters` | Always at least hard. They are faster and stronger, come to noise and blood, break doors, and dig through anything softer than stone. Creepers hiss for a second only. Wolves hunt people in winter. | Stone walls. Silence. Bandages. |
 | `farming` | Fields grow at a quarter of the speed, and harvests use up the soil. Bone meal only feeds the soil. Wild animals run away, cows and horses kick, a cow has milk once a day, and young animals take days to grow. | Manure, letting soil rest, sneaking, feeding. |
 | `death` | You wake up far away, weak, and with no idea where. Beds don't change that. The debug screen shows no coordinates. | Don't die. Leave marks in the land. |
@@ -40,5 +40,23 @@ Loot chests and villages no longer hand out things that skip steps.
 
 - Torches burn down by the world's clock, also while nobody is near. A torch that came with a structure never burns down, until somebody takes it.
 - The light of a torch in the hand moves in steps of a block, and is put into the world as an invisible block that removes itself.
+- What a dead player had lies where they died. The game only counts its five minutes while somebody is near, so there is time to look for it.
+- The bar that shows where other players are stays. Without it, friends would never find each other again after a death.
+- Zombies only dig for somebody they have noticed. Who stays quiet in a closed hut is left alone.
 - A smoky room is one without any way out for the air. A door, even closed, counts as a way out.
 - On Peaceful the body rules rest, as they do in the normal mod.
+
+## Found on the way
+
+- Mobs walked against the post of a support beam for ever, because the game took it for passable. Fixed here in `SupportBeamBlock`. **The normal mod on `main` still has this.**
+- A zombie that digs out a post now brings down the ceiling, like a player would.
+
+## What was checked
+
+- 24 game tests, one or more for each rule (`MiseryGameTests`), beside the 176 of the normal rules, which run with the numbers of the normal mod.
+- `./gradlew runGameTestServer -Phard` plays the 176 with the numbers and rules of Misery. **38 fail, and may:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
+- Looked at in a real client: noon, midnight with and without a moon, a cave, torches in the hand, on the ground and in the rain, all bars and icons, eyelids, bandaging, used-up soil, nine deaths and where they led (always on land), the debug screen.
+- Two real clients over a network connection on one PC: one sees the torch of the other, and gets their own illness, load and speed.
+- 40 zombies digging into a hut: 4 to 5 ms per tick. They were through after 20 seconds.
+- Temperatures in plains, day 1: 8 °C at noon, -5 °C at midnight. A closed hut adds 10, and it hurts below 5. Taiga and snow are no places to start.
+- **Not checked: whether it is fun, and whether a real player survives the first days.** No one has played it yet. Also not checked: `runServer`, which needs the user's consent to Mojang's EULA in this folder.

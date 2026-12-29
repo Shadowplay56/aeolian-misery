@@ -67,6 +67,7 @@ public final class Hardship {
 
     public final DoubleValue hotAbove;
     public final DoubleValue hotMinutes;
+    public final DoubleValue hotPlaces;
     public final DoubleValue hotSun;
     public final DoubleValue coolSeconds;
     public final DoubleValue hotSpeed;
@@ -178,6 +179,7 @@ public final class Hardship {
         builder.comment("Heat, in degrees Celsius.").push("heat");
         hotAbove = builder.comment("You get too hot above this.").defineInRange("hotAbove", 36.0, -100, 200);
         hotMinutes = builder.comment("Minutes to heat stroke when it is 10 degrees hotter than that. Twice the difference, half the time.").defineInRange("minutesAt10Above", 5.0, 0.01, 1000);
+        hotPlaces = builder.comment("What a jungle has in warmth counts in full, what a savanna or a desert has beyond that only this much. Otherwise their nights would kill as well.").defineInRange("hotPlaces", 0.25, 0, 1);
         hotSun = builder.comment("Degrees it feels hotter in the sun.").defineInRange("sun", 6.0, 0, 100);
         coolSeconds = builder.comment("Seconds to cool down where it isn't too hot. In water it goes five times as fast.").defineInRange("coolSeconds", 90.0, 0.1, 3600);
         hotSpeed = builder.comment("Walking and working speed from half way to a heat stroke.").defineInRange("speed", 0.75, 0.1, 1);

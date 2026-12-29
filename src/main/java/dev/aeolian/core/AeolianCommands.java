@@ -6,6 +6,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -15,6 +16,8 @@ import dev.aeolian.body.Warmth;
 import dev.aeolian.caves.Air;
 import dev.aeolian.caves.Collapse;
 import dev.aeolian.drift.DriftField;
+import dev.aeolian.misery.Trouble;
+import dev.aeolian.misery.Vigour;
 import dev.aeolian.seasons.LeafYear;
 import dev.aeolian.seasons.Leaves;
 import dev.aeolian.seasons.Seasons;
@@ -29,6 +32,7 @@ import java.util.Locale;
 import javax.imageio.ImageIO;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -90,6 +94,10 @@ public final class AeolianCommands {
                                         .executes(c -> showBuilt(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos")))))
                         .then(literal("markbuilt").then(argument("from", BlockPosArgument.blockPos()).then(argument("to", BlockPosArgument.blockPos())
                                 .executes(c -> markBuilt(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "from"), BlockPosArgument.getLoadedBlockPos(c, "to"))))))
+                        .then(literal("body")
+                                .executes(c -> say(c.getSource(), "%s", Vigour.describe(c.getSource().getPlayerOrException())))
+                                .then(argument("trouble", StringArgumentType.word()).suggests((c, builder) -> SharedSuggestionProvider.suggest(Trouble.names(), builder))
+                                        .executes(c -> say(c.getSource(), "%s", Trouble.cause(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "trouble"))))))
                         .then(literal("thirst").then(argument("points", IntegerArgumentType.integer(0, Thirst.FULL))
                                 .executes(c -> setThirst(c.getSource(), IntegerArgumentType.getInteger(c, "points")))))
                         .then(literal("stability")

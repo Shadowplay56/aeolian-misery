@@ -21,6 +21,8 @@ public final class Heat {
     private static final int TICKS = 20;
     private static final int WATER_COOLS = 5;
     static final double HALF_WAY = 0.5;
+    /** The average warmth of a jungle. */
+    private static final double JUNGLE = 20;
 
     private Heat() {}
 
@@ -29,11 +31,17 @@ public final class Heat {
         return Misery.isOn(player, Part.HEAT) ? player.getData(Misery.OVERHEATING) : 0;
     }
 
+    /** The degrees of a biome that don't count: the game's scale is very steep at its hot end. */
+    static double tooMuch(double biome) {
+        return Math.max(0, biome - JUNGLE) * (1 - Misery.numbers().hotPlaces.get());
+    }
+
     /** The temperature as somebody feels it who is too hot. Shade and caves are cool. */
     public static double felt(ServerPlayer player) {
         ServerLevel level = player.level();
         BlockPos eyes = BlockPos.containing(player.getEyePosition());
-        double felt = Climate.temperature(level, player.blockPosition()).total() + Warmth.clothing(player);
+        Climate.Temperature air = Climate.temperature(level, player.blockPosition());
+        double felt = air.total() - tooMuch(air.biome()) + Warmth.clothing(player);
         felt -= AeolianConfig.preset().shelterWarmth.get() * (15 - level.getBrightness(LightLayer.SKY, eyes)) / 15;
         boolean sun = level.isBrightOutside() && !level.isRaining() && level.canSeeSky(eyes);
         return sun ? felt + Misery.numbers().hotSun.get() : felt;

@@ -20,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -65,9 +66,9 @@ final class HandLight {
         return ItemStack.EMPTY;
     }
 
-    /** One less than on a wall. */
+    /** One more than on a wall: it is the only light that somebody in a cave has, and the game lets light fade fast. */
     private static int brightness(ItemStack torch) {
-        return torch.getItem() instanceof BlockItem block ? Math.max(1, block.getBlock().defaultBlockState().getLightEmission() - 1) : OTHER;
+        return torch.getItem() instanceof BlockItem block ? Math.min(LightEngine.MAX_LEVEL, block.getBlock().defaultBlockState().getLightEmission() + 1) : OTHER;
     }
 
     /** One second. */

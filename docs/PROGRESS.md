@@ -1,5 +1,7 @@
 # Progress
 
+**This is the branch `misery`, the hard version.** What it changes, why, and what was checked: `docs/MISERY.md`. It is built and waits for the user's first playtest. Everything below is the normal mod.
+
 - [x] **1. Foundation:** project, config, scheduler, climate and wind service, debug commands, CI build, game-test setup.
   - Also done early, because blocks placed before it exists can never be recognised: placed-block tracking.
   - [x] User playtest (2026-12-27)

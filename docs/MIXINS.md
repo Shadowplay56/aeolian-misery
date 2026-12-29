@@ -14,4 +14,7 @@ Only where NeoForge has no hook. All are in `dev.aeolian.mixin`. None replaces a
 | `PlayerChunkSenderMixin` | Land that is not up to date yet is sent later | The events around sending a chunk can't be cancelled. What is left out stays in the game's own queue. |
 | `FoodDataAccessor` | Reads a player's exhaustion | A blizzard doubles what the player uses up, and the game has no getter for it. |
 | `AbstractFurnaceBlockEntityMixin` | A furnace without bellows beside it doesn't smelt iron | No event asks what a furnace may smelt, and recipes don't know where the furnace stands. |
-| `FoodDataMixin` | No natural healing while a player is frozen, has no water left or suffocates in bad air | The only hook, `LivingHealEvent`, doesn't tell natural healing from a potion. |
+| `FoodDataMixin` | No natural healing while a player is frozen, has no water left or suffocates in bad air. In Misery none at all, and food gives less | The only hook, `LivingHealEvent`, doesn't tell natural healing from a potion. |
+| `BaseTorchBlockMixin` | A torch burns down when its time comes | Torches ignore the ticks that are scheduled for them, and no event tells about those. |
+| `CreeperAccessor` | Sets how long a creeper hisses | The number is private, and the game only reads it from a saved creeper. |
+| `LightmapRenderStateExtractorMixin` (client) | Nights and caves are really dark | The events for fog and sky don't reach the light on blocks, and the brightness slider works against them. |

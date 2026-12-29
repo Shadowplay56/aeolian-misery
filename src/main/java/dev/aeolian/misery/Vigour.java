@@ -2,6 +2,8 @@ package dev.aeolian.misery;
 
 import dev.aeolian.Aeolian;
 import dev.aeolian.core.AeolianConfig.Part;
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,6 +56,13 @@ public final class Vigour {
         if (isHungry(player)) work *= Misery.numbers().hungryWork.get();
         if (Fatigue.isTired(player)) work *= Misery.numbers().tiredWork.get();
         return work;
+    }
+
+    /** For /aeolian debug body. */
+    public static String describe(ServerPlayer player) {
+        return String.format(Locale.ROOT, "Load %.1f, tired %.0f%%, infection %.0f%%, overheating %.0f%% (feels like %.1f degrees). You walk at %.0f%% and work at %.0f%% of the speed of somebody who is well%s. Light to see by here: %.1f",
+                Burden.load(player), 100 * Fatigue.tiredness(player), 100 * Wounds.infection(player), 100 * Heat.overheating(player), Heat.felt(player), 100 * speed(player), 100 * work(player),
+                canRun(player) ? "" : ", and you can't run", Darkness.seen(player.level(), BlockPos.containing(player.getEyePosition())));
     }
 
     /** Works on both sides, because it is the client that starts to run. */

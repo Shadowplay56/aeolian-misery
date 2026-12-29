@@ -2,6 +2,8 @@ package dev.aeolian.misery;
 
 import dev.aeolian.body.Thirst;
 import dev.aeolian.caves.AirProbe;
+import dev.aeolian.caves.CaveGameTests;
+import dev.aeolian.caves.Caves;
 import dev.aeolian.core.AeolianConfig;
 import dev.aeolian.core.Season;
 import dev.aeolian.core.WorldState;
@@ -69,6 +71,7 @@ public final class MiseryGameTests {
         TESTS.put("misery_monsters_are_stronger_and_listen", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::monsters));
         TESTS.put("misery_zombies_dig_through_wood", helper -> FellingGameTests.onPlate(helper, (h, foot) -> digging(h, foot, Blocks.OAK_PLANKS, true)));
         TESTS.put("misery_zombies_dont_dig_through_stone", helper -> FellingGameTests.onPlate(helper, (h, foot) -> digging(h, foot, Blocks.COBBLESTONE, false)));
+        TESTS.put("misery_zombies_bring_down_ceilings", helper -> CaveGameTests.withPillar(helper, MiseryGameTests::undermining));
         TESTS.put("misery_wolves_hunt_in_winter", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::wolves));
         TESTS.put("misery_animals_are_shy", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::shy));
         TESTS.put("misery_animals_take_time", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::livestock));
@@ -326,6 +329,7 @@ public final class MiseryGameTests {
     private static void heat(GameTestHelper helper, BlockPos foot) {
         Hardship numbers = Misery.numbers();
         TestPlayer player = player(helper, foot);
+        helper.assertValueEqual(List.of(Heat.tooMuch(16.25), Heat.tooMuch(46)), List.of(0.0, 19.5), "degrees that don't count in plains and in a desert");
         with(numbers.hotAbove, Math.clamp(Heat.felt(player) - 10, -100.0, 200.0), () -> {
             seconds(player, (int) (numbers.hotMinutes.get() * 30) + 2, Heat::tick);
             near(helper, Heat.overheating(player), 0.5, "half way to a heat stroke");
@@ -379,7 +383,7 @@ public final class MiseryGameTests {
         player.hold(Items.TORCH, 2);
         HandLight.tick(player);
         helper.assertValueEqual(glows(level, foot), List.of(foot.above()), "the light of a torch in the hand");
-        helper.assertValueEqual(level.getBlockState(foot.above()).getLightEmission(), 13, "its brightness");
+        helper.assertValueEqual(level.getBlockState(foot.above()).getLightEmission(), 15, "its brightness");
         helper.assertTrue(level.getBlockState(foot.above()).isAir(), "it should be nothing but air");
         player.snapTo(foot.getX() + 4.5, foot.getY(), foot.getZ() + 0.5);
         HandLight.tick(player);
@@ -492,6 +496,22 @@ public final class MiseryGameTests {
             prey.discard();
             helper.succeed();
         });
+    }
+
+    /** A zombie digs through the post that holds the ceiling of a hall. */
+    private static void undermining(GameTestHelper helper, BlockPos foot) {
+        ServerLevel level = helper.getLevel();
+        for (int y = 1; y < 3; y++) for (int x = -3; x <= 3; x++) for (int z = -1; z <= 1; z++) {
+            if (z != 0 || Math.abs(x) == 3) level.setBlockAndUpdate(foot.offset(x, y, z), Blocks.IRON_BARS.defaultBlockState());
+        }
+        for (int y = 1; level.getBlockState(foot.above(y)).is(Blocks.STONE) && y < 3; y++) level.setBlockAndUpdate(foot.above(y), Caves.SUPPORT_BEAM.get().defaultBlockState());
+        Mob prey = spawn(level, EntityType.VILLAGER, foot.getX() + 2.5, foot.getY() + 1, foot.getZ() + 0.5);
+        prey.setNoAi(true);
+        Husk husk = spawn(level, EntityType.HUSK, foot.getX() - 0.5, foot.getY() + 1, foot.getZ() + 0.5);
+        helper.startSequence().thenWaitUntil(() -> {
+            husk.setTarget(prey);
+            helper.assertTrue(level.getBlockState(foot.above(2)).isAir() || level.getBlockState(foot.above()).isAir(), "the post should be dug through");
+        }).thenExecute(() -> CaveGameTests.assertCollapsed(helper, foot));
     }
 
     private static void wolves(GameTestHelper helper, BlockPos foot) {

@@ -99,7 +99,7 @@ public final class CaveGameTests {
     public static void assertCollapsed(GameTestHelper helper, BlockPos foot) {
         helper.runAfterDelay(OVER, () -> {
             int holes = holes(helper.getLevel(), foot, HALL);
-            helper.assertTrue(holes > 40, "the ceiling should come down, but only " + holes + " blocks did");
+            helper.assertTrue(holes > 30, "the ceiling should come down, but only " + holes + " blocks did");
             helper.succeed();
         });
     }

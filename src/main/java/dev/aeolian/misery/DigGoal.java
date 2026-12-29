@@ -1,8 +1,10 @@
 package dev.aeolian.misery;
 
+import dev.aeolian.caves.Collapse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -104,6 +106,8 @@ final class DigGoal extends Goal {
             level.destroyBlockProgress(zombie.getId(), block, Math.min(CRACKS - 1, CRACKS * ticks / needed));
         }
         if (ticks < needed) return;
+        // It may have held up a ceiling.
+        Collapse.disturb(level, Map.of(block, state), null);
         level.destroyBlock(block, true, zombie);
         block = null;
     }
