@@ -57,6 +57,15 @@ Before the first winter you need warm clothing, a fire, and food that keeps.
 
 `gore` is each player's own setting, in the game under Mods.
 
+## Other mods
+
+- **Season mods** (Serene Seasons, Ecliptic Seasons): Aeolian's own seasons and snow rest, and with them avalanches, ice, wildfires and drying ponds.
+- **Tough As Nails and Homeostatic:** Aeolian's own thirst, cold and heavy armour rest. Mods that only add thirst are not noticed, so you would have two bars. Take one of them out.
+- **Dynamic Trees** fells its own trees. You still need an axe. Its leaves change colour, but don't fall.
+- **Snow! Real Magic!** changes the same snow. Set `forceVanillaIceSnowLogic: true` in its config, so that it leaves snowfall to Aeolian.
+- **Terrain Diffusion** (`terrain-diffusion-vulkan`) works and makes the best mountains for avalanches. In the settings of a new world, choose a vertical exaggeration of 2 or more. At 1 most slopes are too gentle.
+- Tried in groups, without trouble: Lithium, Sodium, Iris, ImmediatelyFast, Entity Culling, More Culling, BadOptimizations, Distant Horizons, ModernFix, FerriteCore, Supplementaries, Carry On, Waystones, Lootr, Comforts, Jade, AppleSkin, Terralith, Tectonic, Biomes O' Plenty.
+
 ## Commands
 
 They need operator rights.

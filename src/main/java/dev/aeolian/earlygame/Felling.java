@@ -16,10 +16,13 @@ import java.util.PriorityQueue;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +46,9 @@ final class Felling {
     private static final int STRAIGHT = 2;
     private static final int DIAGONAL = 3;
 
+    /** The mod Dynamic Trees fells its trees itself. Without it, this is empty. */
+    private static final TagKey<Block> FELLED_BY_OTHERS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("dynamictrees", "branches"));
+
     private Felling() {}
 
     @SubscribeEvent
@@ -50,7 +56,7 @@ final class Felling {
         Player player = event.getPlayer();
         BlockState log = event.getState();
         if (!EarlyGame.enabled() || event.isCanceled() || !(event.getLevel() instanceof ServerLevel level) || player.hasInfiniteMaterials()
-                || !log.is(BlockTags.LOGS) || !player.getMainHandItem().is(ItemTags.AXES) || PlacedBlocks.isBuilt(level, event.getPos())) return;
+                || !log.is(BlockTags.LOGS) || log.is(FELLED_BY_OTHERS) || !player.getMainHandItem().is(ItemTags.AXES) || PlacedBlocks.isBuilt(level, event.getPos())) return;
         BlockPos pos = event.getPos().immutable();
         // The log is still there now. The queue runs at the end of this tick, when it is gone.
         AeolianServer.scheduler().submitUrgent(new Cut(level.dimension(), pos), () -> {

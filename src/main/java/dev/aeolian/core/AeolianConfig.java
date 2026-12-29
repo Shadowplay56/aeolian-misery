@@ -236,8 +236,8 @@ public final class AeolianConfig {
             sprintRelease = builder.comment("and somebody sprinting there, per second.").defineInRange("sprintChance", 0.25, 0, 1);
             avalancheSeconds = builder.comment("Seconds from the crack until the snow moves.").defineInRange("warningSeconds", 2.0, 0, 60);
             avalancheRunOut = builder.comment("It runs on over flat ground for this many blocks at most.").defineInRange("runOut", 16, 0, 64);
-            avalancheSlab = builder.comment("Columns of snow that come loose at most,").defineInRange("largestSlab", 200, 1, 2000);
-            avalancheLargest = builder.comment("and columns it runs over at most. Then it stops wherever it is.").defineInRange("largest", 3000, 1, 20000);
+            avalancheSlab = builder.comment("Columns of snow that come loose at most,").defineInRange("largestSlab", 600, 1, 2000);
+            avalancheLargest = builder.comment("and columns it runs over at most. Then it stops wherever it is.").defineInRange("largest", 12000, 1, 20000);
             builder.pop();
             builder.push("roofs");
             roofReach = builder.comment("A flat roof carries any amount of snow up to this many blocks from a wall or post.").defineInRange("reach", 3, 0, 16);
@@ -495,7 +495,7 @@ public final class AeolianConfig {
     private AeolianConfig() {}
 
     public static boolean enabled(Part part) {
-        return PARTS.get(part).get();
+        return PARTS.get(part).get() && !OtherMods.replace(part);
     }
 
     public static ModConfigSpec.BooleanValue toggle(Part part) {

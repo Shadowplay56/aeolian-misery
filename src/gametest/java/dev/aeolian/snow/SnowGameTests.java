@@ -549,7 +549,7 @@ public final class SnowGameTests {
         helper.startSequence().thenExecute(() -> withSnow(() -> {
             var ball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(level, top.getX() + 0.5, top.getY() + 2, top.getZ() + 0.5, new ItemStack(Items.SNOWBALL));
             net.neoforged.neoforge.event.EventHooks.onProjectileImpact(ball, new net.minecraft.world.phys.BlockHitResult(top.getCenter(), Direction.UP, top, false));
-        })).thenIdle(2).thenExecute(loose).thenWaitUntil(calm).thenExecute(() -> {
+        })).thenWaitUntil(loose).thenWaitUntil(calm).thenExecute(() -> {
             preset.snowballRelease.set(snowball);
             slope(level, foot, 12);
             TestPlayer player = new TestPlayer(helper);
@@ -558,7 +558,7 @@ public final class SnowGameTests {
             player.tickCount = 20;
             preset.sprintRelease.set(1.0);
             withSnow(() -> net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(player));
-        }).thenIdle(2).thenExecute(calm).thenExecute(() -> {
+        }).thenIdle(10).thenExecute(calm).thenExecute(() -> {
             // Deep below the snow, in a cave.
             TestPlayer player = new TestPlayer(helper);
             player.snapTo(top.getX() + 0.5, foot.getY(), top.getZ() + 0.5);
@@ -569,7 +569,7 @@ public final class SnowGameTests {
                 net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(player);
                 level.explode(null, top.getX() + 0.5, foot.getY() - 3, top.getZ() + 0.5, 1, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
             });
-        }).thenIdle(2).thenExecute(calm).thenExecute(() -> {
+        }).thenIdle(10).thenExecute(calm).thenExecute(() -> {
             TestPlayer player = new TestPlayer(helper);
             player.snapTo(top.getX() + 0.5, top.getY() + 0.5, top.getZ() + 0.5);
             player.setOnGround(true);
@@ -577,10 +577,10 @@ public final class SnowGameTests {
             player.setSprinting(true);
             withSnow(() -> net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(player));
             preset.sprintRelease.set(sprint);
-        }).thenIdle(2).thenExecute(loose).thenWaitUntil(calm).thenExecute(() -> {
+        }).thenWaitUntil(loose).thenWaitUntil(calm).thenExecute(() -> {
             slope(level, foot, 12);
             withSnow(() -> level.explode(null, top.getX() + 0.5, top.getY() + 3, top.getZ() + 0.5, 1, net.minecraft.world.level.Level.ExplosionInteraction.NONE));
-        }).thenIdle(2).thenExecute(loose).thenWaitUntil(calm).thenSucceed();
+        }).thenWaitUntil(loose).thenWaitUntil(calm).thenSucceed();
     }
 
     /** Even a moment of wind may take a layer from the one column that counts. */

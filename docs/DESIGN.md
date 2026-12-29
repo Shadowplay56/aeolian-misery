@@ -142,7 +142,7 @@ I prototyped this on a 256x256 wrap-around grid with a constant wind along one a
 
 - **What can come loose:** at least 10 layers on natural ground that falls by about 0.7 blocks per block over the next 4 blocks. Built ground never releases, so nobody loses a house to a snowball on its own roof, but an avalanche from above runs over it.
 - **What sets it off:** a snowball adds a layer and has a chance of 50%, sprinting has 25% per second, an explosion within 5 blocks always does. Walking is safe. All of this counts at the surface only: running or blasting in a cave deeper down does nothing.
-- **How it runs.** It cracks, and after 2 seconds up to 200 connected columns slide at half a block per tick. They leave the 3 packed layers behind, pick up what they run over, never go uphill or turn back, and lose speed on flat ground, 16 blocks at most. Then the heap spreads until no step is higher than 2 layers. After 3,000 columns it stops wherever it is. One at a time within 64 blocks.
+- **How it runs.** It cracks, and after 2 seconds up to 600 connected columns slide at half a block per tick. They leave the 3 packed layers behind, pick up what they run over, never go uphill or turn back, and lose speed on flat ground, 16 blocks at most. Then the heap spreads until no step is higher than 2 layers. After 12,000 columns it stops wherever it is. One at a time within 64 blocks.
 - **Who stands in it** or on it is carried along and buried. In a cave below, nothing happens. The fall hurts as any fall does. Snow blocks on your head suffocate you, but they dig fast.
 - **Nothing is lost.** Every layer is in the world at any moment. If the game stops in the middle, the snow stays where it is.
 - **Sun.** Noon counts half, morning and evening a quarter each. Only what stands to the east or west gives shade, and what is overhead. Snow in full shade melts at a quarter of the speed. An alley from north to south gets half the sun and keeps ten layers about 0.8 days longer than open ground.
@@ -423,3 +423,7 @@ Found in the playtest of milestone 8:
 | 71 | Ticks that go over the budget are paid back | A single step can't be interrupted. Without this, the average of a busy server was 3.4 to 3.7 ms instead of 3. |
 | 72 | Buildings are looked up in the background before land is brought up to date | The game stops the whole server until the first chunk of a building has been read. With four players joining in winter, one tick took 458 ms. |
 | 73 | Snow, ice and blown sand don't make mobs look for a new way | The game asks every mob on the server about every changed block. With 942 of them that was more than half of all the time. A mob notices the change the next time it looks for a way. |
+| 75 | Parts rest while another mod does the same job (`OtherMods`) | Two winters or two thirst bars help nobody. The parts are the same as the switches under `modules`, so with a season mod the snow rests too. |
+| 76 | Avalanches: up to 600 columns come loose and 12,000 are run over, before 200 and 3,000 | On mountains higher than the game's own they stopped half way. |
+| 77 | It gets no colder above 257 blocks over the sea | That is as high as the game's own worlds go. Mods with higher mountains already give them icy biomes. |
+| 78 | Lithium leaves campfires alone | It stops ticking those where nothing cooks, and ours would have burned for ever. |

@@ -16,6 +16,8 @@ public final class Climate {
         }
     }
 
+    private static final int HIGHEST = 257;
+
     private Climate() {}
 
     public static Temperature temperature(ServerLevel level, BlockPos pos) {
@@ -94,7 +96,8 @@ public final class Climate {
         return (vanilla - 0.15) * 25;
     }
 
+    /** Up to the height of the game's own worlds. Mods with higher mountains give them cold enough biomes. */
     private static double altitude(int y, int seaLevel) {
-        return -Math.max(0, y - seaLevel) * AeolianConfig.preset().coolingPer100Blocks.get() / 100;
+        return -Math.clamp(y - seaLevel, 0, HIGHEST) * AeolianConfig.preset().coolingPer100Blocks.get() / 100;
     }
 }

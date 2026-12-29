@@ -25,3 +25,7 @@ type="required"
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
+
+# Lithium stops ticking campfires where nothing cooks. Ours would never use up its fuel.
+["lithium:options"]
+"mixin.world.block_entity_ticking.sleeping.campfire" = false

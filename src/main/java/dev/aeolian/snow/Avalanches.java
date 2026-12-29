@@ -84,7 +84,8 @@ final class Avalanches {
             if (!avalanche.step(field, COLUMNS_PER_STEP)) return false;
             newWave = true;
             queued = false;
-            due = level.getGameTime() + WAVE_TICKS;
+            // A wave of a large one takes longer to work out than that, and should not wait on top.
+            due = Math.max(level.getGameTime(), due + WAVE_TICKS);
             return true;
         }
 
