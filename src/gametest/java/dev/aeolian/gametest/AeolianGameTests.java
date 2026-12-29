@@ -11,6 +11,7 @@ import dev.aeolian.core.AeolianConfig.Part;
 import dev.aeolian.core.AeolianServer;
 import dev.aeolian.core.ChunkData;
 import dev.aeolian.core.ChunkVisitsGameTests;
+import dev.aeolian.core.GuideGameTests;
 import dev.aeolian.core.Climate;
 import dev.aeolian.core.DriftedSand;
 import dev.aeolian.core.PlacedBlocks;
@@ -101,6 +102,7 @@ public final class AeolianGameTests {
         TESTS.put("commands_answer", AeolianGameTests::commands);
         TESTS.put("changed_settings_are_listed", AeolianGameTests::changedSettings);
         TESTS.putAll(ChunkVisitsGameTests.TESTS);
+        TESTS.putAll(GuideGameTests.TESTS);
         TESTS.putAll(DuneGameTests.TESTS);
         TESTS.putAll(EarlyGameTests.TESTS);
         TESTS.putAll(IronGameTests.TESTS);

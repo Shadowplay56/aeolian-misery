@@ -44,6 +44,8 @@ Minecraft 26.1.2 with NeoForge 26.1.2.130 or later. In multiplayer, the server a
 
 ## First steps
 
+Every player gets a guidebook when they first join. It explains all of this, chapter by chapter.
+
 1. Break leaves by hand for sticks, and pick up flint and rocks from the ground.
 2. Right-click a stone with flint to get two blades. Blade and stick make a knife.
 3. Cut grass with the knife for plant fibre, and twist three into a rope.
@@ -68,7 +70,7 @@ Before the first winter you need warm clothing, a fire, and food that keeps.
 
 ## Commands
 
-They need operator rights.
+`/aeolian guide` gives anybody a new guidebook. The others need operator rights.
 
 | Command | What it does |
 |---|---|

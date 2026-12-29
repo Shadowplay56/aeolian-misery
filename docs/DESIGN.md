@@ -423,6 +423,7 @@ Found in the playtest of milestone 8:
 | 71 | Ticks that go over the budget are paid back | A single step can't be interrupted. Without this, the average of a busy server was 3.4 to 3.7 ms instead of 3. |
 | 72 | Buildings are looked up in the background before land is brought up to date | The game stops the whole server until the first chunk of a building has been read. With four players joining in winter, one tick took 458 ms. |
 | 73 | Snow, ice and blown sand don't make mobs look for a new way | The game asks every mob on the server about every changed block. With 942 of them that was more than half of all the time. A mob notices the change the next time it looks for a way. |
+| 74 | A guidebook | Wish of the user: new players know none of this. It is the game's own written book, so it needs no other mod and also works on a lectern. It leaves out what is switched off and takes its numbers from the config. The game cuts off what is longer than 14 lines, so new pages have to be measured in a client. |
 | 75 | Parts rest while another mod does the same job (`OtherMods`) | Two winters or two thirst bars help nobody. The parts are the same as the switches under `modules`, so with a season mod the snow rests too. |
 | 76 | Avalanches: up to 600 columns come loose and 12,000 are run over, before 200 and 3,000 | On mountains higher than the game's own they stopped half way. |
 | 77 | It gets no colder above 257 blocks over the sea | That is as high as the game's own worlds go. Mods with higher mountains already give them icy biomes. |
