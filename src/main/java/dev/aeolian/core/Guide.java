@@ -43,6 +43,16 @@ public final class Guide {
 
     public static final List<Chapter> CHAPTERS = List.of(
             new Chapter("first", Part.EARLYGAME, 4),
+            new Chapter("day", Part.DEATH, 2),
+            new Chapter("bars", Part.FATIGUE, 2),
+            new Chapter("dark", Part.DARKNESS, 2, numbers -> List.of((int) Math.round(numbers.hardship.torchMinutes.get()), (int) Math.round(numbers.hardship.torchHandMinutes.get()))),
+            new Chapter("wounds", Part.WOUNDS, 3),
+            new Chapter("hunger", Part.HUNGER, 1, numbers -> List.of((int) Math.round(numbers.hardship.scurvyDays.get()))),
+            new Chapter("load", Part.BURDEN, 1),
+            new Chapter("heat", Part.HEAT, 1),
+            new Chapter("monsters", Part.MONSTERS, 2),
+            new Chapter("farming", Part.FARMING, 2, numbers -> List.of((int) Math.round(numbers.hardship.soilRestDays.get()))),
+            new Chapter("death", Part.DEATH, 1),
             new Chapter("fire", Part.EARLYGAME, 2, numbers -> List.of(Math.max(1, numbers.charSeconds.get() / 60))),
             new Chapter("metal", Part.EARLYGAME, 5),
             new Chapter("water", Part.BODY, 2),
@@ -78,7 +88,7 @@ public final class Guide {
         }
         pages.addAll(0, contents);
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Aeolian guidebook"), "Aeolian", 0, pages.stream().map(Filterable::passThrough).toList(), true));
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Misery guidebook"), "Aeolian", 0, pages.stream().map(Filterable::passThrough).toList(), true));
         return book;
     }
 

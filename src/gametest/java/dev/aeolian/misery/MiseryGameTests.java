@@ -641,10 +641,10 @@ public final class MiseryGameTests {
         helper.startSequence().thenWaitUntil(() -> helper.assertTrue(level.getRawBrightness(foot, 0) >= 9, "waiting for light")).thenExecute(() -> with(AeolianConfig.preset().plantsGrow, -100.0, () -> {
             int[] normal = {0};
             with(Misery.numbers().growth, 1.0, () -> {
-                for (int i = 0; i < 10; i++) normal[0] += ticksUntilRipe(level, foot);
+                for (int i = 0; i < 60; i++) normal[0] += ticksUntilRipe(level, foot);
             });
             int slow = 0;
-            for (int i = 0; i < 10; i++) slow += ticksUntilRipe(level, foot);
+            for (int i = 0; i < 60; i++) slow += ticksUntilRipe(level, foot);
             double factor = slow / (double) normal[0];
             helper.assertTrue(factor > 2.8 && factor < 5.6, "wheat should take about four times as long, not " + factor);
         })).thenSucceed();

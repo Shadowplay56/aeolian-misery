@@ -65,15 +65,19 @@ now warns and lets them choose: "Create a new world" (the old one is kept) or "T
 
 ## Other terrain and other mods (2026-12-29)
 
-- **Nothing here needs vanilla terrain.** The mod only asks for heights, biomes and the height of the sea. Tried in a real client in a world 1,024 blocks high with smooth mountains: snow and avalanches work, 1.8 to 2.3 ms per tick, longest 19.
-- **On high mountains avalanches stop half way.** One that started at height 376 ended at 285, on a slope that goes on to 157, because it had run over 3,000 columns (`largest`). With `largestSlab` 1000 and `largest` 20000 it was still running after 7,000 columns, at the same cost. The defaults are unchanged so far.
-- **Terrain Diffusion**, not tried: the original is for Fabric only, `rmmh/terrain-diffusion-vulkan` says it runs on NeoForge 26.1 to 26.4. Its biomes already count the height, so `coolingPer100Blocks` would count it twice. Its biomes come from a neural network, so the look of `Start` at the land 3,000 blocks around may take long.
-- **Mods that change the same things**, by reading their 26.1.2 files, not by playing: Serene Seasons and Ecliptic Seasons (seasons, rain, snow), Snow! Real Magic! (snow layers), Tough As Nails, Homeostatic and other thirst or temperature mods. Lithium, Iris, BadOptimizations, More Culling, Distant Horizons and Supplementaries touch some of the same methods, but replace nothing we use.
+- **Nothing here needs vanilla terrain.** The mod only asks for heights, biomes and the height of the sea.
+- **Terrain Diffusion**, tried in a real client with `rmmh/terrain-diffusion-vulkan` 3.0.1, a brand-new port. It downloads 345 MB on the first start. `Start` takes 5 ms there.
+  - Scale 2, exaggeration 1: nothing steeper than 0.65 within 1,000 blocks of the start, and avalanches need 0.7.
+  - Scale 3, exaggeration 2: peaks of 635, slopes of 1.17. An avalanche of 600 columns ran from height 349 to 172 and came to rest on its own, after 7,700 columns and more. 6.7 ms per tick for the whole server on average, 38.6 at worst, while new land was still being made.
+- **Large avalanches** waited their two ticks again after each wave that had taken longer than that. Now they don't.
+- **Mods that do the same job:** ours rests, see `OtherMods`. With all game tests, only tests that name a resting part fail, and those that need its weather: fire, ponds and drying racks with a season mod. Serene Seasons also decides about crops and bone meal itself. Snow! Real Magic!: one layer of 8,363 too many in one avalanche, with its own snowfall switched off or not.
+- **Dynamic Trees:** `steps_1_to_13...` fails, because the test looks for logs and knows nothing of its branches. In a real client the flint axe brought down a tree and gave 3 logs, and a bare hand couldn't.
+- **Distant Horizons** can't run in the game-test server. In a real client it does.
 
 ## What was checked
 
-- 25 game tests, one or more for each rule (`MiseryGameTests`), beside the 176 of the normal rules, which run with the numbers of the normal mod.
-- `./gradlew runGameTestServer -Phard` plays the 176 with the numbers and rules of Misery. **38 fail, and may:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
+- 25 game tests, one or more for each rule (`MiseryGameTests`), beside the 178 of the normal rules, which run with the numbers of the normal mod.
+- `./gradlew runGameTestServer -Phard` plays the 178 with the numbers and rules of Misery. **38 fail, and may:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
 - Looked at in a real client: noon, midnight with and without a moon, a cave, torches in the hand, on the ground and in the rain, all bars and icons, eyelids, bandaging, used-up soil, nine deaths and where they led (always on land), the debug screen.
 - Two real clients over a network connection on one PC: one sees the torch of the other, and gets their own illness, load and speed.
 - 40 zombies digging into a hut: 4 to 5 ms per tick. They were through after 20 seconds.
