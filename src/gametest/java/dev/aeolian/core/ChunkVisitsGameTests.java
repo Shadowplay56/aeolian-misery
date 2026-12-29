@@ -2,9 +2,14 @@ package dev.aeolian.core;
 
 import dev.aeolian.gametest.TestPlayer;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.LongPredicate;
+import java.util.stream.IntStream;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.PlayerChunkSender;
@@ -17,6 +22,7 @@ public final class ChunkVisitsGameTests {
 
     static {
         TESTS.put("land_is_only_shown_when_its_seasons_are_done", ChunkVisitsGameTests::holdBack);
+        TESTS.put("snow_waits_until_the_game_knows_who_stands_there", ChunkVisitsGameTests::knowsWhoIsThere);
         TESTS.put("the_nearest_chunk_comes_first", ChunkVisitsGameTests::nearest);
     }
 
@@ -54,11 +60,31 @@ public final class ChunkVisitsGameTests {
         }).thenSucceed();
     }
 
+    /** Otherwise snow comes up around players and animals that the game can't find yet, and nothing lifts them on top of it. */
+    private static void knowsWhoIsThere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> places = IntStream.range(0, 12).mapToObj(i -> new ChunkPos(3200 + 20 * i, 3000)).toList();
+        for (ChunkPos pos : places) level.setChunkForced(pos.x(), pos.z(), true);
+        Set<ChunkPos> visited = new HashSet<>();
+        helper.onEachTick(() -> {
+            for (ChunkPos pos : places) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
+                if (chunk == null || chunk.getExistingDataOrNull(ChunkData.LAST_DAY) == null || !visited.add(pos)) continue;
+                helper.assertTrue(level.areEntitiesLoaded(pos.pack()), "the snow should wait until the game knows who stands there, at " + pos);
+            }
+        });
+        helper.startSequence().thenWaitUntil(() -> helper.assertValueEqual(visited.size(), places.size(), "chunks visited"))
+                .thenExecute(() -> places.forEach(pos -> level.setChunkForced(pos.x(), pos.z(), false))).thenSucceed();
+    }
+
     private static void nearest(GameTestHelper helper) {
+        LongPredicate any = pos -> true;
         LongSet chunks = LongSet.of(ChunkPos.pack(10, 0), ChunkPos.pack(-3, -4), ChunkPos.pack(0, 20));
-        helper.assertValueEqual(ChunkVisits.nearest(chunks, ChunkPos.pack(0, 0)), ChunkPos.pack(-3, -4), "nearest chunk to one player");
-        helper.assertValueEqual(ChunkVisits.nearest(chunks, ChunkPos.pack(0, 0), ChunkPos.pack(1, 19)), ChunkPos.pack(0, 20), "nearest chunk to any of two players");
-        helper.assertTrue(chunks.contains(ChunkVisits.nearest(chunks)), "without players any chunk will do");
+        helper.assertValueEqual(ChunkVisits.nearest(chunks, any, ChunkPos.pack(0, 0)), ChunkPos.pack(-3, -4), "nearest chunk to one player");
+        helper.assertValueEqual(ChunkVisits.nearest(chunks, any, ChunkPos.pack(0, 0), ChunkPos.pack(1, 19)), ChunkPos.pack(0, 20), "nearest chunk to any of two players");
+        helper.assertTrue(chunks.contains(ChunkVisits.nearest(chunks, any)), "without players any chunk will do");
+        helper.assertValueEqual(ChunkVisits.nearest(chunks, pos -> ChunkPos.getX(pos) >= 0, ChunkPos.pack(0, 0)), ChunkPos.pack(10, 0), "nearest chunk that is ready");
+        helper.assertValueEqual(ChunkVisits.nearest(chunks, pos -> false, ChunkPos.pack(0, 0)), ChunkPos.INVALID_CHUNK_POS, "nearest chunk if none is ready");
         helper.succeed();
     }
 }

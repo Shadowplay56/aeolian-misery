@@ -14,6 +14,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.LongPredicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -103,9 +104,12 @@ final class ChunkVisits implements WorkScheduler.Work {
     @Override
     public boolean step() {
         if (parts.isEmpty()) {
-            LongSet next = wanted.isEmpty() ? waiting : wanted;
-            if (next.isEmpty()) return true;
-            at = nearest(next, level.players().stream().mapToLong(player -> player.chunkPosition().pack()).toArray());
+            long[] players = level.players().stream().mapToLong(player -> player.chunkPosition().pack()).toArray();
+            LongSet next = wanted;
+            at = nearest(next, this::isKnown, players);
+            if (at == ChunkPos.INVALID_CHUNK_POS) at = nearest(next = waiting, this::isKnown, players);
+            // Asked again in the next tick.
+            if (at == ChunkPos.INVALID_CHUNK_POS) return true;
             waiting.remove(at);
             LevelChunk chunk = chunk();
             // The game only sends what has all its neighbours.
@@ -124,9 +128,18 @@ final class ChunkVisits implements WorkScheduler.Work {
         while (!parts.isEmpty()) step();
     }
 
-    /** The one with the shortest way to any of the players. */
-    static long nearest(LongSet chunks, long... players) {
-        long best = 0;
+    /**
+     * Whether the game can find the players and animals in this chunk. That takes longer than loading the land. Until then snow would come up
+     * around them, and nothing would lift them on top of it.
+     */
+    // shortcut: a chunk whose animals can't be read from a broken file is never sent. Give up waiting after a while if that ever comes up
+    private boolean isKnown(long pos) {
+        return level.areEntitiesLoaded(pos);
+    }
+
+    /** The one of these with the shortest way to any of the players, or {@link ChunkPos#INVALID_CHUNK_POS}. */
+    static long nearest(LongSet chunks, LongPredicate which, long... players) {
+        long best = ChunkPos.INVALID_CHUNK_POS;
         long least = Long.MAX_VALUE;
         for (LongIterator all = chunks.iterator(); all.hasNext(); ) {
             long pos = all.nextLong();
@@ -136,7 +149,7 @@ final class ChunkVisits implements WorkScheduler.Work {
                 long dz = ChunkPos.getZ(pos) - ChunkPos.getZ(player);
                 distance = Math.min(distance, dx * dx + dz * dz);
             }
-            if (distance < least) {
+            if (distance < least && which.test(pos)) {
                 least = distance;
                 best = pos;
             }

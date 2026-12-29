@@ -35,6 +35,7 @@
   "death.attack.aeolian.falling_tree": "%1$s was hit by a falling tree",
   "death.attack.aeolian.falling_tree.player": "%1$s was hit by a falling tree while fighting %2$s",
   "aeolian.hint.punched_log": "Bare hands won't bring a tree down. Look for sticks and flint on the ground and make an axe.",
+  "aeolian.hint.log_needs_axe": "Only an axe brings a tree down. Make one from a flint blade, a stick and a rope.",
   "aeolian.hint.rock": "Rock is too hard for that, but fire cracks it. Light a primitive campfire right beside rock or copper ore, wait a minute until small flames lick over it, and pour water on it. Caves are full of open copper ore.",
   "aeolian.fire.fuel": "Fuel for %s minutes",
   "aeolian.fire.full": "It doesn't need more fuel yet",

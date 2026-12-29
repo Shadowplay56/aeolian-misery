@@ -96,7 +96,7 @@ final class Gathering {
         if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(event.getLevel() instanceof ServerLevel level)
                 || player.hasInfiniteMaterials() || !isTooHard(player, level.getBlockState(event.getPos()))) return;
         player.hurtServer(level, level.damageSources().source(PUNCHED_LOG), AeolianConfig.preset().punchDamage.get().floatValue());
-        hintOnSecondTry(player, "punched_log");
+        hintOnSecondTry(player, player.getMainHandItem().isEmpty() ? "punched_log" : "log_needs_axe");
     }
 
     /** Whoever hits rock and has no pickaxe is probably looking for a way to get one. */

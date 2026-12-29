@@ -183,6 +183,11 @@ public final class EarlyGameTests {
         helper.assertValueEqual(player.damage, 0F, "damage so far");
         player.hold(Items.AIR).punch(pos);
         helper.assertValueEqual(player.damage, 1F, "damage for punching a log");
+        player.punch(pos);
+        helper.assertValueEqual(player.messages, List.of("aeolian.hint.punched_log"), "hints for bare hands");
+        TestPlayer cutter = new TestPlayer(helper).hold(EarlyGame.FLINT_KNIFE);
+        for (int i = 0; i < 5; i++) cutter.punch(pos);
+        helper.assertValueEqual(cutter.messages, List.of("aeolian.hint.log_needs_axe"), "hints for somebody with a knife");
         AeolianConfig.toggle(Part.EARLYGAME).set(false);
         try {
             helper.assertTrue(log.getDestroyProgress(player, level, pos) > 0, "with the module off, hands should do");
