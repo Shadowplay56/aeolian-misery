@@ -1,4 +1,5 @@
 """Draws the placeholder textures. Run from the project folder: python tools/textures.py"""
+import math
 import os
 import random
 import struct
@@ -61,13 +62,18 @@ class Image:
                 shade = (0.68 if rim else 1) * self.random.uniform(0.9, 1.08)
                 rows += bytes(min(255, int(c * shade)) for c in color) + bytes((self.alpha.get(color, 255),))
 
-        def chunk(kind, data):
-            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        write(self.name, 16, 16, rows)
 
-        path = f"{OUT}/{self.name}.png"
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as file:
-            file.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+def write(name, width, height, rows):
+    """Rows are RGBA, each after a zero."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    path = f"{OUT}/{name}.png"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as file:
+        file.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
 def stain(name):
@@ -101,6 +107,105 @@ def bucket(name, color, content=None):
     for y in range(5, 14):
         image.rect(color, 3 + (y - 5) // 4, y, 12 - (y - 5) // 4, y)
     return image.rect(content or DARK, 4, 5, 11, 6).line(ROPE, 3, 4, 7, 1).line(ROPE, 12, 4, 8, 1)
+
+
+def guidebook(cover, page, clasp, drift):
+    """A closed book seen from the front, tied with a cord. Something has drifted against its foot."""
+    image = Image("item/guidebook").rect(cover, 2, 1, 12, 14).rect(page, 13, 2, 13, 13).rect(page, 4, 14, 13, 14)
+    image.rect(tuple(c * 7 // 10 for c in cover), 2, 1, 3, 14)
+    # Two gusts of wind.
+    image.line(page, 5, 5, 9, 5).dot(page, (10, 4), (9, 3)).line(page, 6, 7, 10, 7).dot(page, (11, 8), (10, 9))
+    image.rect(clasp, 2, 11, 13, 11).dot(clasp, (11, 12), (11, 13), (9, 12))
+    return image.dot(drift, (1, 15), (2, 15), (3, 15), (4, 15), (5, 15), (6, 15), (7, 15), (1, 14), (2, 14), (3, 14), (4, 14), (2, 13), (3, 13))
+
+
+def open_book(burnt):
+    """The screen of the guidebook, 320 x 230, and to its right the arrows, plain and pointed at. Its numbers are those of GuideScreen."""
+    dice = random.Random("guide")
+    if burnt:
+        cover, seam, paper, line = (46, 38, 36), (92, 40, 34), (176, 168, 156), (120, 44, 36)
+    else:
+        cover, seam, paper, line = (44, 72, 84), (186, 156, 96), (221, 225, 216), (74, 116, 130)
+    ink = (38, 34, 34) if burnt else (34, 50, 58)
+    pixels = {}
+
+    def wave(seed, scale):
+        """A smooth line between 0 and 1."""
+        knots = random.Random(seed)
+        heights = [knots.random() for _ in range(400)]
+        return lambda at: heights[int(at / scale)] + (heights[int(at / scale) + 1] - heights[int(at / scale)]) * (1 - math.cos(math.pi * (at / scale % 1))) / 2
+
+    def put(x, y, color, low=0.96, high=1.03):
+        shade = dice.uniform(low, high)
+        pixels[x, y] = tuple(min(255, int(c * shade)) for c in color)
+
+    for x in range(2, 318):
+        for y in range(8, 228):
+            corner = min(x - 2, 317 - x) + min(y - 8, 227 - y)
+            if corner > 1:
+                put(x, y, cover, 0.9, 1.08)
+            if (x in (4, 315) or y in (10, 225)) and corner > 6 and (x + y) % 4 < 2:
+                put(x, y, seam)
+    fringe = [wave(f"burnt{i}", 9) for i in range(6)]
+    for left, right in ((8, 126), (129, 311)):
+        for x in range(left, right + 1):
+            for y in range(14, 222):
+                # Towards the fold the paper bends away from the light.
+                fold = (right - x if left == 8 else x - left) / 12
+                shade = min(1, 0.78 + 0.22 * fold) if fold < 1 else 1
+                put(x, y, tuple(c * shade for c in paper), 0.975, 1.02)
+                if y > 219 or (x < 10 if left == 8 else x > 309):
+                    put(x, y, tuple(c * 0.82 for c in paper))
+                if burnt:
+                    edge = min((x - 8) - 5 * fringe[0](y) ** 2, (311 - x) - 7 * fringe[1](y) ** 2, (y - 14) - 5 * fringe[2](x) ** 2, (221 - y) - 6 * fringe[3](x) ** 2)
+                    if edge < 0:
+                        put(x, y, (30, 25, 24), 0.8, 1.2)
+                    elif edge < 1.2:
+                        put(x, y, (196, 92, 40) if dice.random() < 0.12 else (62, 44, 36))
+                    elif edge < 5:
+                        put(x, y, tuple(c * (0.55 + 0.09 * edge) for c in paper))
+    for x in range(138, 302):
+        # A gust of wind below the title.
+        for y in (32 + round(math.sin(x / 11) * (1 - (x - 138) / 164)),):
+            if x < 250 or x % 7 < (302 - x) / 8:
+                put(x, y, line)
+    if not burnt:
+        snow, lee, sand = wave("snow", 17), wave("lee", 26), wave("sand", 13)
+        for x in range(3, 317):
+            depth = 2 + int(5 * snow(x)) - (max(0, 4 - x) + max(0, x - 314))
+            for y in range(9 - depth, 10 + int(3 * lee(x))):
+                put(x, y, (240, 246, 250) if y < 9 else (206, 222, 232), 0.98, 1.02)
+        for x in range(0, 120):
+            top = 229 - int(20 * (1 - x / 120) ** 2.2 + 3 * sand(x))
+            for y in range(top, 230):
+                put(x, y, (214, 184, 116) if (y - top + x // 5) % 4 else (190, 158, 94))
+    for state, color in enumerate((ink, line)):
+        for side in (0, 1):
+            for x in range(16):
+                for y in range(9):
+                    reach = x if side == 0 else 15 - x
+                    if abs(y - 4) <= reach and reach < 5 or (y == 4 and reach < 14) or (reach in (14, 15) and y == 3):
+                        put(324 + side * 20 + x, 4 + state * 14 + y, color)
+    # The frame of a picture, a place for an ingredient, the arrow to the result and its place.
+    for x in range(152):
+        for y in range(88):
+            rim = min(x, 151 - x, y, 87 - y)
+            if x + y and rim < 4:
+                put(324 + x, 40 + y, tuple(c * (0.7 if rim == 0 else 1.13) for c in paper))
+            if min(x, 151 - x) + min(y, 87 - y) < 11 and rim < 4:
+                put(324 + x, 40 + y, tuple(c * (0.7 if rim == 0 else 1) for c in seam))
+    for size, at, border in ((18, 364, 0.72), (22, 400, 0)):
+        for x in range(size):
+            for y in range(size):
+                rim = min(x, size - 1 - x, y, size - 1 - y) == 0
+                put(at + x, 4 + y, line if rim and not border else tuple(c * (border if rim else 0.88) for c in paper))
+    for y in range(6):
+        for x in range(y, 11 - y):
+            put(386 + x, 4 + y, line)
+    rows = b""
+    for y in range(256):
+        rows += b"\0" + b"".join(bytes(pixels[x, y]) + b"\xff" if (x, y) in pixels else bytes(4) for x in range(512))
+    write("gui/guide", 512, 256, rows)
 
 
 def mould(name, color):
@@ -249,6 +354,7 @@ IMAGES = [
     Image("item/splint").line(WOOD, 4, 2, 4, 14, 2).line(WOOD, 10, 2, 10, 14, 2).rect(ROPE, 3, 5, 12, 6).rect(ROPE, 3, 10, 12, 11),
     Image("block/burnt_torch").rect((84, 64, 42), 7, 8, 8, 15).rect(COAL, 7, 6, 8, 8),
     Image("block/used_up_soil", (158, 142, 120)).blobs((136, 120, 98), 9).line((104, 90, 72), 1, 3, 6, 5).line((104, 90, 72), 6, 5, 5, 11).line((104, 90, 72), 6, 5, 13, 3).line((104, 90, 72), 5, 11, 12, 13),
+    guidebook((112, 38, 32), (200, 190, 174), (52, 44, 42), (58, 50, 48)),
     Image("mob_effect/bleeding").oval((156, 16, 16), 7.5, 10, 4, 4).line((156, 16, 16), 7, 2, 7, 8, 2).dot((226, 120, 120), (6, 9), (6, 10)),
     Image("mob_effect/broken_leg").line((226, 220, 202), 4, 1, 6, 6, 3).line((226, 220, 202), 9, 9, 8, 14, 3).line((156, 16, 16), 4, 9, 7, 7).line((156, 16, 16), 10, 6, 12, 7),
     Image("mob_effect/splinted_leg").line((226, 220, 202), 7, 1, 7, 14, 3).line(WOOD, 4, 2, 4, 13).line(WOOD, 12, 2, 12, 13).rect(ROPE, 4, 5, 12, 5).rect(ROPE, 4, 10, 12, 10),
@@ -260,4 +366,5 @@ IMAGES = [
 for image in IMAGES:
     image.pixels = {at: color for at, color in image.pixels.items() if color}
     image.save()
-print(len(IMAGES), "textures")
+open_book(burnt=True)
+print(len(IMAGES) + 1, "textures")

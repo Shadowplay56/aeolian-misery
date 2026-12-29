@@ -44,7 +44,7 @@ Minecraft 26.1.2 with NeoForge 26.1.2.130 or later. In multiplayer, the server a
 
 ## First steps
 
-Every player gets a guidebook when they first join. It explains all of this, chapter by chapter.
+Every player gets a guidebook when they first join. It explains all of this in pictures, recipes and short texts. Right-click with it to read. Turn pages with the mouse wheel or the arrow keys.
 
 1. Break leaves by hand for sticks, and pick up flint and rocks from the ground.
 2. Right-click a stone with flint to get two blades. Blade and stick make a knife.

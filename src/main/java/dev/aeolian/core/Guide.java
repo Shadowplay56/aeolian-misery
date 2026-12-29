@@ -2,102 +2,163 @@ package dev.aeolian.core;
 
 import dev.aeolian.Aeolian;
 import dev.aeolian.core.AeolianConfig.Part;
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.Filterable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The guidebook: a written book that every player gets once. It leaves out what is switched off, and takes its numbers from the config. */
+/**
+ * The guidebook, which every player gets once. Here is what it holds, dev.aeolian.client.GuideScreen draws it. It leaves out what is switched
+ * off, and takes its numbers from the config.
+ */
 @EventBusSubscriber(modid = Aeolian.MOD_ID)
 public final class Guide {
+    /** A page with a picture instead of recipes. */
+    private static final String PICTURE = "";
+
     /**
-     * The texts are "aeolian.guide.name" for the title, and "aeolian.guide.name.1" and so on for the pages. A page holds 12 lines, the game cuts
-     * off the rest.
+     * The texts are "aeolian.guide.name" for the title, and "aeolian.guide.name.1" and so on for the pages. There is room for 9 lines below the
+     * picture.
      *
+     * @param icon    an item
      * @param numbers what the texts fill in
+     * @param pages   the recipes on each page, up to three. A page without recipes shows the picture textures/gui/guide/name_1.png.
      */
-    public record Chapter(String name, Part part, int pages, Function<AeolianConfig.Preset, List<Object>> numbers) {
-        private Chapter(String name, Part part, int pages) {
-            this(name, part, pages, numbers -> List.of());
+    public record Chapter(String name, Part part, Identifier icon, Function<AeolianConfig.Preset, List<Object>> numbers, List<List<String>> pages) {
+        private Chapter(String name, Part part, String icon, Function<AeolianConfig.Preset, List<Object>> numbers, String... pages) {
+            this(name, part, Identifier.parse(icon), numbers, Arrays.stream(pages).map(page -> page.equals(PICTURE) ? List.<String>of() : List.of(page.split(" "))).toList());
+        }
+
+        private Chapter(String name, Part part, String icon, String... pages) {
+            this(name, part, icon, numbers -> List.of(), pages);
         }
 
         public String key() {
             return "aeolian.guide." + name;
         }
+
+        public Component title() {
+            return Component.translatable(key());
+        }
+
+        /** Pages count from 0, their texts and pictures from 1. */
+        public Component text(int page) {
+            return Component.translatable(key() + "." + (page + 1), numbers.apply(AeolianConfig.preset()).toArray());
+        }
+
+        public Identifier picture(int page) {
+            return Aeolian.id("textures/gui/guide/" + name + "_" + (page + 1) + ".png");
+        }
+
+        public ItemStack iconStack() {
+            return new ItemStack(BuiltInRegistries.ITEM.getValue(icon));
+        }
     }
 
     public static final List<Chapter> CHAPTERS = List.of(
-            new Chapter("first", Part.EARLYGAME, 4),
-            new Chapter("day", Part.DEATH, 2),
-            new Chapter("bars", Part.FATIGUE, 2),
-            new Chapter("dark", Part.DARKNESS, 2, numbers -> List.of((int) Math.round(numbers.hardship.torchMinutes.get()), (int) Math.round(numbers.hardship.torchHandMinutes.get()))),
-            new Chapter("wounds", Part.WOUNDS, 3),
-            new Chapter("hunger", Part.HUNGER, 1, numbers -> List.of((int) Math.round(numbers.hardship.scurvyDays.get()))),
-            new Chapter("load", Part.BURDEN, 1),
-            new Chapter("heat", Part.HEAT, 1),
-            new Chapter("monsters", Part.MONSTERS, 2),
-            new Chapter("farming", Part.FARMING, 2, numbers -> List.of((int) Math.round(numbers.hardship.soilRestDays.get()))),
-            new Chapter("death", Part.DEATH, 1),
-            new Chapter("fire", Part.EARLYGAME, 2, numbers -> List.of(Math.max(1, numbers.charSeconds.get() / 60))),
-            new Chapter("metal", Part.EARLYGAME, 5),
-            new Chapter("water", Part.BODY, 2),
-            new Chapter("cold", Part.BODY, 2),
-            new Chapter("food", Part.FOOD, 2, numbers -> List.of(numbers.rawDays.get(), numbers.cookedDays.get(), numbers.cropDays.get())),
-            new Chapter("animals", Part.ANIMALS, 3),
-            new Chapter("seasons", Part.SEASONS, 2, numbers -> List.of(AeolianConfig.DAYS_PER_SEASON.get())),
-            new Chapter("snow", Part.SNOW, 3, numbers -> List.of(numbers.roofReach.get())),
-            new Chapter("rain", Part.WATER, 2),
-            new Chapter("caves", Part.CAVES, 3, numbers -> List.of(numbers.supportReach.get(), numbers.beamSpan.get(), numbers.airBelow.get())),
-            new Chapter("wind", Part.WIND, 1));
+            new Chapter("first", Part.EARLYGAME, "aeolian:flint_axe", PICTURE, "flint_knife rope flint_axe", PICTURE, PICTURE),
+            new Chapter("day", Part.DEATH, "minecraft:oak_door", PICTURE, PICTURE),
+            new Chapter("bars", Part.FATIGUE, "aeolian:waterskin", PICTURE, PICTURE),
+            new Chapter("dark", Part.DARKNESS, "minecraft:torch",
+                    numbers -> List.of((int) Math.round(numbers.hardship.torchMinutes.get()), (int) Math.round(numbers.hardship.torchHandMinutes.get())), PICTURE, PICTURE),
+            new Chapter("wounds", Part.WOUNDS, "aeolian:bandage", "bandage", "herb_dressing splint", PICTURE),
+            new Chapter("hunger", Part.HUNGER, "minecraft:bread", numbers -> List.of((int) Math.round(numbers.hardship.scurvyDays.get())), PICTURE),
+            new Chapter("load", Part.BURDEN, "minecraft:chest", PICTURE),
+            new Chapter("heat", Part.HEAT, "minecraft:cactus", PICTURE),
+            new Chapter("monsters", Part.MONSTERS, "minecraft:zombie_head", PICTURE, PICTURE),
+            new Chapter("farming", Part.FARMING, "minecraft:wheat", numbers -> List.of((int) Math.round(numbers.hardship.soilRestDays.get())), PICTURE, PICTURE),
+            new Chapter("death", Part.DEATH, "minecraft:skeleton_skull", PICTURE),
+            new Chapter("fire", Part.EARLYGAME, "aeolian:primitive_campfire", numbers -> List.of(Math.max(1, numbers.charSeconds.get() / 60)),
+                    "primitive_campfire fire_drill", PICTURE),
+            new Chapter("metal", Part.EARLYGAME, "aeolian:copper_pickaxe_head", PICTURE, "unfired_pickaxe_mould primitive_furnace", PICTURE,
+                    "copper_pickaxe rubble_hammer iron_lump", "bellows brick_furnace"),
+            new Chapter("water", Part.BODY, "aeolian:clay_pot", PICTURE, "unfired_clay_pot unfired_clay_bucket waterskin"),
+            new Chapter("cold", Part.BODY, "minecraft:leather_chestplate", PICTURE, "lined_leather_chestplate"),
+            new Chapter("food", Part.FOOD, "aeolian:dried_meat", numbers -> List.of(numbers.rawDays.get(), numbers.cookedDays.get(), numbers.cropDays.get()),
+                    PICTURE, "drying_rack", PICTURE),
+            new Chapter("animals", Part.ANIMALS, "aeolian:raw_hide", PICTURE, "rope_hook iron_hook cleaver", "straw_mat bedding white_bed"),
+            new Chapter("seasons", Part.SEASONS, "minecraft:oak_sapling", numbers -> List.of(AeolianConfig.DAYS_PER_SEASON.get()), PICTURE, PICTURE),
+            new Chapter("snow", Part.SNOW, "minecraft:snow_block", numbers -> List.of(numbers.roofReach.get()), PICTURE, PICTURE, PICTURE),
+            new Chapter("rain", Part.WATER, "minecraft:water_bucket", PICTURE, PICTURE),
+            new Chapter("caves", Part.CAVES, "aeolian:support_beam", numbers -> List.of(numbers.supportReach.get(), numbers.beamSpan.get(), numbers.airBelow.get()),
+                    PICTURE, PICTURE, "support_beam cage tallow_candle"),
+            new Chapter("wind", Part.WIND, "minecraft:sand", PICTURE));
 
-    private static final int CHAPTERS_PER_PAGE = 12;
-    private static final String GIVEN = Aeolian.MOD_ID + ":guide_given";
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Aeolian.MOD_ID);
+    public static final DeferredItem<Book> BOOK = ITEMS.registerItem("guidebook", Book::new, properties -> properties.stacksTo(1));
+    private static final String GIVEN = Aeolian.MOD_ID + ":guidebook_given";
 
     private Guide() {}
 
-    public static ItemStack book() {
-        List<Chapter> chapters = CHAPTERS.stream().filter(chapter -> AeolianConfig.enabled(chapter.part)).toList();
-        int page = Math.ceilDiv(chapters.size(), CHAPTERS_PER_PAGE) + 1;
-        List<MutableComponent> contents = new ArrayList<>();
-        List<Component> pages = new ArrayList<>();
-        for (Chapter chapter : chapters) {
-            if (contents.size() * CHAPTERS_PER_PAGE == chapters.indexOf(chapter)) contents.add(Component.translatable("aeolian.guide.contents").withStyle(ChatFormatting.BOLD));
-            contents.getLast().append("\n").append(link(Component.translatable(chapter.key()), page).withStyle(style -> style.withBold(false)));
-            Object[] numbers = chapter.numbers.apply(AeolianConfig.preset()).toArray();
-            for (int i = 1; i <= chapter.pages; i++) {
-                Component back = link(Component.translatable(chapter.key()), 1).withStyle(style -> style.withBold(true)
-                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("aeolian.guide.back"))));
-                pages.add(Component.empty().append(back).append("\n\n").append(Component.translatable(chapter.key() + "." + i, numbers)));
-            }
-            page += chapter.pages;
-        }
-        pages.addAll(0, contents);
-        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Misery guidebook"), "Aeolian", 0, pages.stream().map(Filterable::passThrough).toList(), true));
-        return book;
+    public static void register(IEventBus modBus) {
+        ITEMS.register(modBus);
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").playToClient(Open.TYPE, Open.CODEC));
     }
 
-    private static MutableComponent link(MutableComponent text, int page) {
-        return text.withStyle(style -> style.withColor(ChatFormatting.DARK_BLUE).withClickEvent(new ClickEvent.ChangePage(page)));
+    /** Shows the book. Clients don't know any recipes, so they come along. */
+    public record Open(Map<String, RecipeDisplay> recipes) implements CustomPacketPayload {
+        public static final Type<Open> TYPE = new Type<>(Aeolian.id("open_guidebook"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
+                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, RecipeDisplay.STREAM_CODEC), Open::recipes, Open::new);
+
+        @Override
+        public Type<Open> type() {
+            return TYPE;
+        }
+    }
+
+    public static final class Book extends Item {
+        private Book(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            if (player instanceof ServerPlayer reader) PacketDistributor.sendToPlayer(reader, new Open(recipes(reader.level().getServer().getRecipeManager())));
+            return InteractionResult.SUCCESS;
+        }
+    }
+
+    /** Leaves out what a data pack has removed. */
+    static Map<String, RecipeDisplay> recipes(RecipeManager known) {
+        Map<String, RecipeDisplay> recipes = new HashMap<>();
+        for (Chapter chapter : CHAPTERS) for (List<String> page : chapter.pages) for (String name : page) {
+            known.byKey(ResourceKey.create(Registries.RECIPE, Aeolian.id(name))).flatMap(recipe -> recipe.value().display().stream().findFirst())
+                    .ifPresent(display -> recipes.put(name, display));
+        }
+        return recipes;
     }
 
     public static void give(ServerPlayer player) {
-        player.getInventory().placeItemBackInInventory(book());
+        player.getInventory().placeItemBackInInventory(BOOK.toStack());
     }
 
     /** Once in the life of this player, also if they die. */

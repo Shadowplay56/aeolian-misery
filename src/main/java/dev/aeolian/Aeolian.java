@@ -7,6 +7,7 @@ import dev.aeolian.body.Warmth;
 import dev.aeolian.caves.Caves;
 import dev.aeolian.core.AeolianConfig;
 import dev.aeolian.core.ChunkData;
+import dev.aeolian.core.Guide;
 import dev.aeolian.earlygame.EarlyGame;
 import dev.aeolian.earlygame.Iron;
 import dev.aeolian.fire.BurntLand;
@@ -44,6 +45,7 @@ public final class Aeolian {
         Food.register(modBus);
         Animals.register(modBus);
         Caves.register(modBus);
+        Guide.register(modBus);
         Misery.register(modBus);
     }
 

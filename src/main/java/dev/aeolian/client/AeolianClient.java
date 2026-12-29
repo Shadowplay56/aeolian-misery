@@ -13,6 +13,7 @@ import dev.aeolian.caves.Air;
 import dev.aeolian.caves.Caves;
 import dev.aeolian.core.AeolianConfig.Part;
 import dev.aeolian.core.AeolianConfig;
+import dev.aeolian.core.Guide;
 import dev.aeolian.earlygame.EarlyGame;
 import dev.aeolian.food.Food;
 import dev.aeolian.misery.Burden;
@@ -99,10 +100,10 @@ final class AeolianClient {
         if (event.getConfig().getModId().equals(Aeolian.MOD_ID) && event.getConfig().getType() == ModConfig.Type.CLIENT) minecraft.execute(() -> minecraft.levelRenderer.allChanged());
     }
 
-    /** Nobody runs with a cow on their back or a broken leg, or swims in iron. */
     @SubscribeEvent
     static void onMessages(RegisterClientPayloadHandlersEvent event) {
         event.register(Start.Doomed.TYPE, (doomed, context) -> letChoose(doomed.minutes()));
+        event.register(Guide.Open.TYPE, (open, context) -> Minecraft.getInstance().setScreen(new GuideScreen(open.recipes())));
     }
 
     /** Stay where nobody can live, or leave. The world they leave is kept. */
@@ -118,6 +119,7 @@ final class AeolianClient {
                 Component.translatable(own ? "aeolian.start.new_world" : "aeolian.start.leave"), Component.translatable("aeolian.start.try")));
     }
 
+    /** Nobody runs with a cow on their back or a broken leg, or swims in iron. */
     @SubscribeEvent
     static void onInput(MovementInputUpdateEvent event) {
         Player player = event.getEntity();
