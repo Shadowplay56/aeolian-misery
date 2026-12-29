@@ -52,6 +52,7 @@ public final class FellingGameTests {
         tree("dark_oak", TreeFeatures.DARK_OAK, 4);
         tree("mega_spruce", TreeFeatures.MEGA_SPRUCE, 4);
         tree("mega_jungle", TreeFeatures.MEGA_JUNGLE_TREE, 4);
+        TESTS.put("a_tree_falls_only_once", helper -> onPlate(helper, FellingGameTests::once));
         TESTS.put("a_neighbouring_tree_stays", helper -> onPlate(helper, FellingGameTests::neighbour));
         TESTS.put("a_stump_stays", helper -> onPlate(helper, FellingGameTests::stump));
         TESTS.put("a_log_house_is_not_felled", helper -> onPlate(helper, FellingGameTests::logHouse));
@@ -142,6 +143,19 @@ public final class FellingGameTests {
                 h.assertValueEqual(player.getMainHandItem().getDamageValue(), logs.size(), "wear of the axe");
             }));
         }));
+    }
+
+    /** On a slow server several cuts wait in the queue, and when it is their turn the whole trunk is already cut through. */
+    private static void once(GameTestHelper helper, BlockPos foot) {
+        ServerLevel level = helper.getLevel();
+        grow(helper, TreeFeatures.MEGA_JUNGLE_TREE, foot);
+        List<BlockPos> logs = logs(level, foot);
+        TestPlayer player = lumberjack(helper, foot);
+        logs.stream().filter(pos -> pos.getY() == foot.getY()).forEach(player.gameMode::destroyBlock);
+        waitUntilDown(helper, foot, () -> {
+            helper.assertValueEqual(droppedLogs(level, foot), logs.size(), "logs dropped by a tree of " + logs.size());
+            helper.assertValueEqual(player.getMainHandItem().getDamageValue(), logs.size(), "wear of the axe");
+        });
     }
 
     private static void neighbour(GameTestHelper helper, BlockPos foot) {

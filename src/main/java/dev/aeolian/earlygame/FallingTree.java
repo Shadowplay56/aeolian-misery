@@ -89,6 +89,12 @@ public final class FallingTree extends Entity implements IEntityWithComplexSpawn
         return parts.subList(0, Math.min(parts.size(), entityData.get(TAKEN)));
     }
 
+    /** Whether this block of the world belongs to this tree and only waits to be taken. */
+    boolean willTake(BlockPos pos) {
+        BlockPos offset = pos.subtract(blockPosition());
+        return parts.stream().skip(entityData.get(TAKEN)).anyMatch(part -> part.offset.equals(offset));
+    }
+
     private boolean isFalling() {
         return entityData.get(TAKEN) >= parts.size();
     }

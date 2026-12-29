@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -43,6 +44,8 @@ final class Felling {
     /** Fewer leaves than this are not a tree. */
     private static final int LEAST_LEAVES = 4;
     private static final int LEAF_REACH = 6;
+    /** Two cuts in one tree are never farther apart. */
+    private static final int TREE_REACH = 48;
     private static final int STRAIGHT = 2;
     private static final int DIAGONAL = 3;
 
@@ -71,6 +74,8 @@ final class Felling {
         if (logs.isEmpty() || logs.size() > AeolianConfig.preset().maxTreeLogs.get()) return;
         List<BlockPos> leaves = findLeaves(level, logs);
         if (leaves.size() < LEAST_LEAVES) return;
+        // When several cuts have waited in the queue, the first of them brings it down.
+        if (!level.getEntitiesOfClass(FallingTree.class, new AABB(cut).inflate(TREE_REACH), tree -> tree.willTake(logs.getFirst())).isEmpty()) return;
 
         ItemStack axe = player.getMainHandItem();
         if (axe.is(ItemTags.AXES)) axe.hurtAndBreak(logs.size(), player, InteractionHand.MAIN_HAND);
