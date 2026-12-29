@@ -62,6 +62,7 @@ public final class MiseryGameTests {
         TESTS.put("misery_health_comes_back_slowly", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::healing));
         TESTS.put("misery_loads_slow_down", MiseryGameTests::load);
         TESTS.put("misery_nobody_stays_awake", MiseryGameTests::fatigue);
+        TESTS.put("misery_the_tired_hear_things", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::imagination));
         TESTS.put("misery_food_and_scurvy", MiseryGameTests::diet);
         TESTS.put("misery_the_sun_burns", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::heat));
         TESTS.put("misery_fires_use_up_the_air", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::smoke));
@@ -295,6 +296,63 @@ public final class MiseryGameTests {
         helper.assertTrue(Fatigue.keepsAwake(player) == null, "with a little more they can sleep");
         Thirst.setWater(player, numbers.sleepWater.get());
         helper.assertValueEqual(Fatigue.keepsAwake(player), "aeolian.sleep.thirsty", "what keeps somebody awake who would have no water left");
+        helper.succeed();
+    }
+
+    private static void turn(TestPlayer player, float yaw, int ticks) {
+        player.setYRot(yaw);
+        for (int i = 0; i < ticks; i++) if (Imagination.now(player) != null) Imagination.goOn(player);
+    }
+
+    /** They hear something behind them, and turn round. */
+    private static List<String> turnsRound(TestPlayer player, Imagination.Kind kind) {
+        player.messages.clear();
+        player.setYRot(0);
+        Imagination.begin(player, kind);
+        player.messages.clear();
+        turn(player, 0, 40);
+        if (!player.messages.isEmpty()) throw new IllegalStateException("wondered without looking");
+        turn(player, 180, 40);
+        return List.copyOf(player.messages);
+    }
+
+    private static void imagination(GameTestHelper helper, BlockPos foot) {
+        TestPlayer player = player(helper, foot);
+        with(Misery.numbers().imaginePerMinute, 60.0, () -> {
+            Misery.set(player, Misery.TIREDNESS, Misery.numbers().imagineFrom.get());
+            seconds(player, 200, Imagination::maybe);
+            helper.assertTrue(Imagination.now(player) == null, "nobody imagines things before they are really tired");
+            Misery.set(player, Misery.TIREDNESS, 1);
+            seconds(player, 5, Imagination::maybe);
+            helper.assertTrue(Imagination.now(player) != null || !player.messages.isEmpty(), "who can't stay awake should imagine something");
+        });
+
+        // With a cow standing there, it was the cow.
+        Cow cow = spawn(helper.getLevel(), EntityType.COW, player.getX(), player.getY(), player.getZ() - 1.5);
+        cow.setNoAi(true);
+        helper.assertValueEqual(turnsRound(player, Imagination.Kind.NAME), List.of(), "thoughts of somebody who finds a cow behind them");
+        cow.discard();
+        helper.assertValueEqual(turnsRound(player, Imagination.Kind.NAME), List.of("aeolian.imagined.name"), "thoughts of somebody who finds nobody behind them");
+        helper.assertValueEqual(turnsRound(player, Imagination.Kind.NAME), List.of(), "thoughts the second time");
+
+        // Steps come between their own, and one more after they have stopped.
+        player.setYRot(0);
+        player.setOnGround(true);
+        Imagination.begin(player, Imagination.Kind.STEPS);
+        Imagination.Episode episode = Imagination.now(player);
+        turn(player, 0, 20);
+        helper.assertValueEqual(episode.steps, 0, "steps behind somebody who stands still");
+        for (int tick = 0; tick < 40; tick++) {
+            player.setPos(player.getX(), player.getY(), player.getZ() + 0.2);
+            Imagination.goOn(player);
+        }
+        int walking = episode.steps;
+        helper.assertTrue(walking >= 4 && walking <= 6, "8 blocks should be about 5 steps, not " + walking);
+        helper.assertTrue(episode.at.z < player.getZ() - 3, "they should come from behind");
+        turn(player, 0, 20);
+        helper.assertValueEqual(episode.steps, walking + 1, "steps after stopping");
+        helper.assertTrue(episode.over, "then it should be quiet");
+        helper.assertTrue(player.getPersistentData().toString().contains("told_imagined_name") && !player.getPersistentData().toString().contains("told_imagined_steps"), "who never looked round has nothing to wonder about");
         helper.succeed();
     }
 

@@ -12,7 +12,7 @@ import net.minecraft.world.Difficulty;
 public final class MiseryEnvironment implements TestEnvironmentDefinition<Difficulty> {
     public static final MiseryEnvironment INSTANCE = new MiseryEnvironment();
     public static final MapCodec<MiseryEnvironment> CODEC = MapCodec.unit(INSTANCE);
-    private static final List<Part> PARTS = List.of(Part.DARKNESS, Part.WOUNDS, Part.BURDEN, Part.FATIGUE, Part.HUNGER, Part.HEAT, Part.MONSTERS, Part.FARMING, Part.DEATH);
+    private static final List<Part> PARTS = List.of(Part.DARKNESS, Part.WOUNDS, Part.BURDEN, Part.FATIGUE, Part.HUNGER, Part.HEAT, Part.MONSTERS, Part.FARMING, Part.DEATH, Part.IMAGINATION);
 
     private MiseryEnvironment() {}
 

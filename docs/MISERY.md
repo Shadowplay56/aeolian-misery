@@ -27,6 +27,7 @@ mod never changes because of it.
 | `wounds` | Deep cuts bleed. Long falls break a leg: slow, and every jump hurts. Zombie bites and neglected wounds get infected, which kills. Health comes back very slowly, and only to those who are fed, watered and well. | Bandage, splint, dressing with herbs. Rest beside a fire, fed and watered. |
 | `burden` | Everything weighs something. A heavy load makes slow, then stops running, and drowns you. | Carry less. Go twice. |
 | `fatigue` | After a day and a half awake you nod off. A night's sleep costs food and water. Nobody sleeps while bleeding or freezing, or with less food and water than the night takes. | Sleep every night. A bed is better than a straw mat. |
+| `imagination` | Whoever is awake for about a day now and then hears a twig, steps that stop when they stop, or their name, and later sees somebody between the trees. Only they do, and nothing is there. The game never says what it is. The first time they look for each of these and see nobody, they wonder about it. | Sleep. |
 | `hunger` | The body burns food even at rest, and food gives less. Raw meat makes ill. Without fruit or vegetables you get scurvy, and nothing heals. Hungry, hurt and tired people are weak and slow. | Cook. Store apples and roots for the winter. |
 | `heat` | The midday sun of summers and deserts gives heat stroke. What a desert has in warmth beyond a jungle only counts a quarter, or its nights would kill as well. | Shade, water, travelling at night, no warm clothing. |
 | `monsters` | Always at least hard. They are faster and stronger, come to noise and blood, break doors, and dig through anything softer than stone. Creepers hiss for a second only. Wolves hunt people in winter. | Stone walls. Silence. Bandages. |
@@ -45,7 +46,20 @@ now warns and lets them choose: "Create a new world" (the old one is kept) or "T
 - `Start` walks from the player in 32 directions, at 4.5 blocks per second, with the real rules for cold. A direction leads out if it reaches land, not sea or river, where they live for another 5 minutes, enough for a fire. If less than a quarter of the directions lead out, it warns.
 - It asks only the biomes, so no land has to load. It knows nothing about trees, grass, mountains or water in the way.
 - The numbers are under `presets.misery.hardship.start`. `fireMinutes = 0` switches it off, and so does the switch `death`.
+- A new world that would begin in such a place begins in a forest somewhere else, at most `searchBlocks` (6000) away. It also looks 16 and 48 blocks around the start, because players appear around it. Of 400 seeds, 30 began badly, and none did after the search. The warning is still there for worlds without a better place, and it asks whoever joins on the first day.
 - `/aeolian debug start` says how long you would live where you are and how many directions lead out, and asks again if it looks bad.
+
+## Imagination
+
+The user's idea: whoever doesn't sleep starts to hear things, subtly. Rules for it:
+
+- Everything goes to the client of that one player, as packets. Nothing is in the world, so nobody else hears or sees it and it can't be hit.
+- **Real warnings never lie.** No creaking roofs, slipping snow or cracking ice here.
+- The game doesn't explain it: no icon, no message in the chat. The guidebook only says "Get enough sleep", and the README keeps quiet about it.
+- "Huh, I could've sworn I heard something" only comes if they look there and nobody is there. With a cow in that place, it was the cow.
+- The figure looks like another player, if there is one, and is gone after a look of a fifth of a second.
+- It starts at 0.6 of the time until they can't stay awake and gets more frequent, up to once in 12 minutes. Staying up from there to the very end (about 12 minutes) brings one in roughly every third case.
+- `/aeolian debug imagine twig|steps|name|figure` causes one.
 
 ## Limits known from the start
 

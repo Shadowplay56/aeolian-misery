@@ -19,7 +19,7 @@ public final class AeolianConfig {
     public enum Part {
         WIND, SEASONS, SNOW, FIRE, WATER, EARLYGAME, ANIMALS, CAVES, BODY, FOOD,
         // Only in Misery, see docs/MISERY.md.
-        DARKNESS, WOUNDS, BURDEN, FATIGUE, HUNGER, HEAT, MONSTERS, FARMING, DEATH
+        DARKNESS, WOUNDS, BURDEN, FATIGUE, HUNGER, HEAT, MONSTERS, FARMING, DEATH, IMAGINATION
     }
 
     /** One difficulty. A harsher one is a second instance with other defaults. */

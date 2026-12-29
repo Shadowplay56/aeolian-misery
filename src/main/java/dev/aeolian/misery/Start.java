@@ -1,5 +1,6 @@
 package dev.aeolian.misery;
 
+import com.mojang.logging.LogUtils;
 import dev.aeolian.Aeolian;
 import dev.aeolian.body.Thirst;
 import dev.aeolian.body.Warmth;
@@ -8,29 +9,38 @@ import dev.aeolian.core.AeolianConfig.Part;
 import dev.aeolian.core.Climate;
 import dev.aeolian.core.WorldState;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.PlayerSpawnFinder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.storage.LevelData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Some worlds begin in the middle of an ice desert, where nobody lives long enough to make a fire. Whoever is new there is told, and
- * chooses between another world and trying anyway.
+ * Some worlds would begin in the middle of an ice desert, where nobody lives long enough to make a fire. They begin somewhere else, if there
+ * is a better place near enough. If not, whoever is new there is told, and chooses between another world and trying anyway.
  */
 @EventBusSubscriber(modid = Aeolian.MOD_ID)
 public final class Start {
@@ -42,6 +52,11 @@ public final class Start {
     private static final int FARTHEST = 3000;
     private static final int LONGEST = 1200;
     private static final double SECONDS_PER_DAY = 1200;
+    /** Blocks between two places where a new world might begin, and chunks around one that are searched for a place to stand. */
+    private static final int SEARCH_STEP = 256;
+    private static final int SEARCH_CHUNKS = 5;
+    /** Players appear up to some 14 blocks away from the start, and ten trees in the middle of the ice are no help. */
+    private static final int[] AROUND = {16, 48};
 
     /** Asks the player's client to let them choose. */
     public record Doomed(int minutes) implements CustomPacketPayload {
@@ -112,8 +127,12 @@ public final class Start {
     }
 
     /** Asks the biomes alone, without waiting for the land. From high above, because at the height of the sea there may be a cave. */
+    private static Holder<Biome> biome(ServerLevel level, int x, int z) {
+        return level.getUncachedNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(level.getMaxY()), QuartPos.fromBlock(z));
+    }
+
     private static Place look(ServerLevel level, int x, int y, int z) {
-        Holder<Biome> biome = level.getUncachedNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(level.getMaxY()), QuartPos.fromBlock(z));
+        Holder<Biome> biome = biome(level, x, z);
         return new Place(Climate.place(level, biome.value(), y), !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_RIVER));
     }
 
@@ -132,6 +151,62 @@ public final class Start {
         // Nobody tells them which way is the right one.
         return waysOut(level, from, who) >= Misery.numbers().waysOut.get() * DIRECTIONS;
     }
+
+    // --- where a new world begins
+
+    /** Loads land, as the game itself does at this moment. Nobody is waiting for the server yet. */
+    @SubscribeEvent
+    static void onChooseStart(LevelEvent.CreateSpawnPosition event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !AeolianConfig.enabled(Part.DEATH) || !AeolianConfig.enabled(Part.BODY) || !AeolianConfig.simulates(level)) return;
+        Body newcomer = new Body(WorldState.get(level.getServer()).calendarDay(), 0, 20);
+        BlockPos usual = level.getChunkSource().randomState().sampler().findSpawnPosition().atY(level.getSeaLevel());
+        if (isGood(level, Objects.requireNonNullElse(standNear(level, usual), usual), newcomer)) return;
+        BlockPos better = findStart(level, usual, newcomer);
+        LogUtils.getLogger().info("Nobody would survive a start at {}. {}", usual, better == null ? "There is no better place near enough." : "The world begins at " + better + " instead.");
+        if (better == null) return;
+        event.getSettings().setSpawn(LevelData.RespawnData.of(level.dimension(), better, 0, 0));
+        event.setCanceled(true);
+        if (level.getServer().getWorldGenSettings().options().generateBonusChest()) {
+            level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(MiscOverworldFeatures.BONUS_CHEST)
+                    .ifPresent(chest -> chest.value().place(level, level.getChunkSource().getGenerator(), level.getRandom(), better));
+        }
+    }
+
+    /** The nearest forest that a newcomer survives, or null. */
+    static @Nullable BlockPos findStart(ServerLevel level, BlockPos from, Body newcomer) {
+        for (int distance = SEARCH_STEP; distance <= Misery.numbers().startSearch.get(); distance += SEARCH_STEP) {
+            for (int i = 0; i < DIRECTIONS; i++) {
+                double angle = i * 2 * Math.PI / DIRECTIONS;
+                BlockPos at = from.offset(Mth.floor(distance * Math.cos(angle)), 0, Mth.floor(distance * Math.sin(angle)));
+                if (!biome(level, at.getX(), at.getZ()).is(BiomeTags.IS_FOREST) || !isGood(level, at, newcomer)) continue;
+                BlockPos start = standNear(level, at);
+                if (start != null && isGood(level, start, newcomer)) return start;
+            }
+        }
+        return null;
+    }
+
+    /** Whether they survive a start here and around here. */
+    static boolean isGood(ServerLevel level, BlockPos start, Body newcomer) {
+        for (int distance : AROUND) {
+            for (int i = 0; i < 8; i++) {
+                double angle = i * 2 * Math.PI / 8;
+                if (!canBeSurvived(level, start.offset(Mth.floor(distance * Math.cos(angle)), 0, Mth.floor(distance * Math.sin(angle))), newcomer)) return false;
+            }
+        }
+        return canBeSurvived(level, start, newcomer);
+    }
+
+    private static @Nullable BlockPos standNear(ServerLevel level, BlockPos around) {
+        ChunkPos center = ChunkPos.containing(around);
+        for (BlockPos offset : BlockPos.spiralAround(BlockPos.ZERO, SEARCH_CHUNKS, Direction.EAST, Direction.SOUTH)) {
+            BlockPos place = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(center.x() + offset.getX(), center.z() + offset.getZ()));
+            if (place != null) return place;
+        }
+        return null;
+    }
+
+    // --- the warning
 
     private static Body body(ServerPlayer player) {
         return new Body(WorldState.get(player.level().getServer()).calendarDay(), Warmth.chill(player), player.getHealth());
@@ -155,6 +230,9 @@ public final class Start {
     }
 
     private static void ask(ServerPlayer player) {
+        Body body = body(player);
+        LogUtils.getLogger().info("Nobody survives a start at {}, day {}, chill {}, health {}: only {} of {} directions lead out",
+                player.blockPosition(), body.day, body.chill, body.health, waysOut(player.level(), player.blockPosition(), body), DIRECTIONS);
         PacketDistributor.sendToPlayer(player, new Doomed(Math.max(1, Math.round(secondsHere(player) / 60F))));
     }
 

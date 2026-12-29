@@ -52,6 +52,8 @@ public final class Hardship {
     public final IntValue sleepFood;
     public final IntValue sleepWater;
     public final IntValue noddingEvery;
+    public final DoubleValue imagineFrom;
+    public final DoubleValue imaginePerMinute;
 
     public final DoubleValue foodDays;
     public final DoubleValue foodValue;
@@ -102,6 +104,7 @@ public final class Hardship {
     public final DoubleValue fireMinutes;
     public final DoubleValue waysOut;
     public final DoubleValue pace;
+    public final IntValue startSearch;
 
     public final IntValue wakeNearest;
     public final IntValue wakeFarthest;
@@ -164,6 +167,8 @@ public final class Hardship {
         sleepFood = builder.comment("What a night's sleep costs in food").defineInRange("sleepFood", 5, 0, 20);
         sleepWater = builder.comment("and in water.").defineInRange("sleepWater", 6, 0, 20);
         noddingEvery = builder.comment("Seconds between two moments of sleep at the very end.").defineInRange("noddingEvery", 30, 5, 3600);
+        imagineFrom = builder.comment("From this part of that time on you may hear and see things that aren't there.").defineInRange("imagineFrom", 0.6, 0, 1);
+        imaginePerMinute = builder.comment("How often, per minute, at the very end. Less often before.").defineInRange("imaginePerMinute", 0.08, 0, 60);
         builder.pop();
 
         builder.push("hunger");
@@ -226,6 +231,7 @@ public final class Hardship {
         fireMinutes = builder.comment("where you stay alive for this many minutes without a fire. 0 switches the warning off.").defineInRange("fireMinutes", 5.0, 0, 20);
         waysOut = builder.comment("It warns if less than this part of all directions leads to such land.").defineInRange("waysOut", 0.25, 0, 1);
         pace = builder.comment("Blocks per second that you get ahead on such a way.").defineInRange("pace", 4.5, 0.5, 20);
+        startSearch = builder.comment("A new world that would begin in such a place begins in a forest somewhere else, up to this many blocks away. 0 leaves it where it is.").defineInRange("searchBlocks", 6000, 0, 20000);
         builder.pop();
 
         builder.push("death");
