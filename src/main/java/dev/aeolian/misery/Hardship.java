@@ -99,6 +99,10 @@ public final class Hardship {
     public final DoubleValue breedDays;
     public final DoubleValue growUpDays;
 
+    public final DoubleValue fireMinutes;
+    public final DoubleValue waysOut;
+    public final DoubleValue pace;
+
     public final IntValue wakeNearest;
     public final IntValue wakeFarthest;
     public final DoubleValue wakeHealth;
@@ -216,6 +220,12 @@ public final class Hardship {
         milkDays = builder.comment("Days until a cow has milk again.").defineInRange("milkDays", 1.0, 0, 1000);
         breedDays = builder.comment("Days until an animal can have young again.").defineInRange("breedDays", 4.0, 0, 1000);
         growUpDays = builder.comment("Days until young animals are grown up.").defineInRange("growUpDays", 5.0, 0.01, 1000);
+        builder.pop();
+
+        builder.comment("When you are new in a new world, the game warns you if you can't survive there: if hardly any way leads to land").push("start");
+        fireMinutes = builder.comment("where you stay alive for this many minutes without a fire. 0 switches the warning off.").defineInRange("fireMinutes", 5.0, 0, 20);
+        waysOut = builder.comment("It warns if less than this part of all directions leads to such land.").defineInRange("waysOut", 0.25, 0, 1);
+        pace = builder.comment("Blocks per second that you get ahead on such a way.").defineInRange("pace", 4.5, 0.5, 20);
         builder.pop();
 
         builder.push("death");

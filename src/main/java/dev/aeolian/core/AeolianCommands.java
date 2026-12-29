@@ -16,6 +16,7 @@ import dev.aeolian.body.Warmth;
 import dev.aeolian.caves.Air;
 import dev.aeolian.caves.Collapse;
 import dev.aeolian.drift.DriftField;
+import dev.aeolian.misery.Start;
 import dev.aeolian.misery.Trouble;
 import dev.aeolian.misery.Vigour;
 import dev.aeolian.seasons.LeafYear;
@@ -98,6 +99,7 @@ public final class AeolianCommands {
                                 .executes(c -> say(c.getSource(), "%s", Vigour.describe(c.getSource().getPlayerOrException())))
                                 .then(argument("trouble", StringArgumentType.word()).suggests((c, builder) -> SharedSuggestionProvider.suggest(Trouble.names(), builder))
                                         .executes(c -> say(c.getSource(), "%s", Trouble.cause(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "trouble"))))))
+                        .then(literal("start").executes(c -> say(c.getSource(), "%s", Start.describe(c.getSource().getPlayerOrException()))))
                         .then(literal("thirst").then(argument("points", IntegerArgumentType.integer(0, Thirst.FULL))
                                 .executes(c -> setThirst(c.getSource(), IntegerArgumentType.getInteger(c, "points")))))
                         .then(literal("stability")

@@ -68,6 +68,7 @@ They need operator rights.
 | `/aeolian simulate 50` | Lets the wind around you do the work of many days at once |
 | `/aeolian debug body` | Your load, tiredness, infection and heat, and how fast you walk and work |
 | `/aeolian debug body fever` | Gives you this trouble, to try it out: `bleeding`, `leg`, `infection`, `fever`, `tired`, `exhausted`, `scurvy`, `overheated`. `none` takes all away |
+| `/aeolian debug start` | How long you would live here without a fire, and how many ways lead to milder land |
 | `/aeolian perf` | How long Aeolian takes per tick |
 | `/aeolian debug temperature`, `stability`, `air`, `heightmap`, `built` | What the mod thinks about the place where you are, or the block you look at |
 | `/aeolian debug markbuilt <from> <to>` | Protects everything in a box as if players had built it. This helps for builds from before the mod |

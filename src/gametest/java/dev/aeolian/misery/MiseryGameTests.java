@@ -77,6 +77,7 @@ public final class MiseryGameTests {
         TESTS.put("misery_animals_take_time", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::livestock));
         TESTS.put("misery_harvests_use_up_the_soil", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::soil));
         TESTS.put("misery_fields_grow_slowly", helper -> FellingGameTests.onPlate(helper, MiseryGameTests::growth));
+        TESTS.put("misery_warns_of_a_start_in_the_ice", MiseryGameTests::start);
         TESTS.put("misery_the_dead_wake_up_far_away", MiseryGameTests::death);
         TESTS.put("misery_remedies_can_be_made", MiseryGameTests::remedies);
     }
@@ -645,6 +646,25 @@ public final class MiseryGameTests {
     }
 
     // --- the rest
+
+    /** Snowy plains at the dawn of the first day, with a forest this far away. */
+    private static boolean leadsOut(int forest) {
+        return Start.leadsOut(distance -> new Start.Place(distance < forest ? -3.75 : 13.75, true), new Start.Body(0, 0, 20));
+    }
+
+    private static boolean strip(boolean land) {
+        return Start.leadsOut(distance -> distance >= 100 && distance < 200 ? new Start.Place(13.75, land) : new Start.Place(-3.75, true), new Start.Body(0, 0, 20));
+    }
+
+    private static void start(GameTestHelper helper) {
+        helper.assertTrue(leadsOut(0) && leadsOut(100), "a start in a forest, or near one, can be survived");
+        helper.assertFalse(leadsOut(700), "nobody comes through 700 blocks of ice");
+        // A mild strip between ice and ice helps only if you can stand on it.
+        helper.assertTrue(strip(true), "a strip of forest is enough");
+        helper.assertFalse(strip(false), "nobody makes a fire on the sea");
+        with(Misery.numbers().fireMinutes, 0.0, () -> helper.assertTrue(leadsOut(700), "0 minutes should switch it off"));
+        helper.succeed();
+    }
 
     private static void death(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

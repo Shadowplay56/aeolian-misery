@@ -107,6 +107,7 @@ public final class Misery {
 
     public static void register(IEventBus modBus) {
         for (DeferredRegister<?> register : new DeferredRegister<?>[] {BLOCKS, ITEMS, EFFECTS, ATTACHMENTS}) register.register(modBus);
+        Start.register(modBus);
     }
 
     private static BlockBehaviour.Properties burntTorch() {
@@ -154,13 +155,18 @@ public final class Misery {
 
     /** Explains a rule in the chat when it hits this player for the first time. */
     static void explain(ServerPlayer player, String rule) {
+        if (isFirst(player, rule)) player.sendSystemMessage(Component.translatable("aeolian.misery." + rule));
+    }
+
+    /** True once in the life of this player, also if they die. */
+    static boolean isFirst(ServerPlayer player, String what) {
         CompoundTag data = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-        String key = Aeolian.MOD_ID + ":told_" + rule;
-        if (data.getBooleanOr(key, false)) return;
+        String key = Aeolian.MOD_ID + ":told_" + what;
+        if (data.getBooleanOr(key, false)) return false;
         data.putBoolean(key, true);
         // This part of the data also lives through death.
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, data);
-        player.sendSystemMessage(Component.translatable("aeolian.misery." + rule));
+        return true;
     }
 
     static void set(ServerPlayer player, Supplier<AttachmentType<Double>> what, double value) {

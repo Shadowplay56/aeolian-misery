@@ -7,7 +7,7 @@ mod never changes because of it.
 
 ## Rules for the rules
 
-1. It must be possible to win. Every danger has something a careful player can do about it.
+1. It must be possible to win. Every danger has something a careful player can do about it. A start in the middle of an ice desert breaks this, so the game says so and offers another world.
 2. Every death has a cause the player could see: a message the first time, an icon, a bar or a sound.
 3. Real beats arbitrary. No monster in the dark that eats you: you stumble, because you can't see where you step.
 4. Better Than Wolves is a source of ideas only. No code and no assets.
@@ -36,6 +36,17 @@ mod never changes because of it.
 And with the switches that were there before: a fire in a closed room uses up the air (`caves`), and nearly all numbers are harsher.
 Loot chests and villages no longer hand out things that skip steps.
 
+## A start nobody survives
+
+The user began in the middle of the ice, twice: about two minutes to live, and the nearest warm land some 700 blocks away. On their wish the game
+now warns and lets them choose: "Create a new world" (the old one is kept) or "Try anyway". The game is paused meanwhile, unless it is open to others.
+
+- It asks once per player, only within the first day of a world. Dying stays as cruel as it was, and may still end in the ice.
+- `Start` walks from the player in 32 directions, at 4.5 blocks per second, with the real rules for cold. A direction leads out if it reaches land, not sea or river, where they live for another 5 minutes, enough for a fire. If less than a quarter of the directions lead out, it warns.
+- It asks only the biomes, so no land has to load. It knows nothing about trees, grass, mountains or water in the way.
+- The numbers are under `presets.misery.hardship.start`. `fireMinutes = 0` switches it off, and so does the switch `death`.
+- `/aeolian debug start` says how long you would live where you are and how many directions lead out, and asks again if it looks bad.
+
 ## Limits known from the start
 
 - Torches burn down by the world's clock, also while nobody is near. A torch that came with a structure never burns down, until somebody takes it.
@@ -53,7 +64,7 @@ Loot chests and villages no longer hand out things that skip steps.
 
 ## What was checked
 
-- 24 game tests, one or more for each rule (`MiseryGameTests`), beside the 176 of the normal rules, which run with the numbers of the normal mod.
+- 25 game tests, one or more for each rule (`MiseryGameTests`), beside the 176 of the normal rules, which run with the numbers of the normal mod.
 - `./gradlew runGameTestServer -Phard` plays the 176 with the numbers and rules of Misery. **38 fail, and may:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
 - Looked at in a real client: noon, midnight with and without a moon, a cave, torches in the hand, on the ground and in the rain, all bars and icons, eyelids, bandaging, used-up soil, nine deaths and where they led (always on land), the debug screen.
 - Two real clients over a network connection on one PC: one sees the torch of the other, and gets their own illness, load and speed.

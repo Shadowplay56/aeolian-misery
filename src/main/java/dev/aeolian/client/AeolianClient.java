@@ -19,6 +19,7 @@ import dev.aeolian.misery.Burden;
 import dev.aeolian.misery.Fatigue;
 import dev.aeolian.misery.Hardship;
 import dev.aeolian.misery.Misery;
+import dev.aeolian.misery.Start;
 import dev.aeolian.misery.Vigour;
 import dev.aeolian.seasons.Seasons;
 import dev.aeolian.water.Puddles;
@@ -31,6 +32,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.component.DataComponents;
@@ -60,6 +65,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -94,6 +100,24 @@ final class AeolianClient {
     }
 
     /** Nobody runs with a cow on their back or a broken leg, or swims in iron. */
+    @SubscribeEvent
+    static void onMessages(RegisterClientPayloadHandlersEvent event) {
+        event.register(Start.Doomed.TYPE, (doomed, context) -> letChoose(doomed.minutes()));
+    }
+
+    /** Stay where nobody can live, or leave. The world they leave is kept. */
+    private static void letChoose(int minutes) {
+        Minecraft game = Minecraft.getInstance();
+        boolean own = game.hasSingleplayerServer();
+        game.setScreen(new ConfirmScreen(leaves -> {
+            game.setScreen(null);
+            if (!leaves) return;
+            game.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
+            if (own) CreateWorldScreen.openFresh(game, () -> game.setScreen(new TitleScreen()));
+        }, Component.translatable("aeolian.start.doomed"), Component.translatable("aeolian.start.doomed.why", minutes),
+                Component.translatable(own ? "aeolian.start.new_world" : "aeolian.start.leave"), Component.translatable("aeolian.start.try")));
+    }
+
     @SubscribeEvent
     static void onInput(MovementInputUpdateEvent event) {
         Player player = event.getEntity();

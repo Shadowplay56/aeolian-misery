@@ -66,7 +66,7 @@ public final class Warmth {
         COMPONENTS.register(modBus);
     }
 
-    static double chill(ServerPlayer player) {
+    public static double chill(ServerPlayer player) {
         return player.getData(CHILL);
     }
 
@@ -113,6 +113,18 @@ public final class Warmth {
         if (player.getTicksFrozen() < frost) player.setTicksFrozen(frost);
     }
 
+    /** How fast somebody freezes without a fire, or warms up again, at the temperature they feel. */
+    public static double chillPerSecond(double felt) {
+        AeolianConfig.Preset preset = AeolianConfig.preset();
+        double tooCold = preset.coldStart.get() - felt;
+        return tooCold > 0 ? tooCold / 10 / (preset.coldMinutes.get() * 60) : -1 / (SLOW_WARMING * preset.warmUpSeconds.get());
+    }
+
+    /** What somebody who is frozen loses, without a blizzard. */
+    public static double damagePerSecond() {
+        return AeolianConfig.preset().coldDamage.get() / AeolianConfig.preset().coldDamageSeconds.get();
+    }
+
     /** One second. */
     static void tick(ServerPlayer player) {
         ServerLevel level = player.level();
@@ -125,8 +137,7 @@ public final class Warmth {
         double change;
         if (tooCold <= 0 && before == 0) return;
         if (isNearFire(player)) change = -1 / preset.warmUpSeconds.get();
-        else if (tooCold > 0) change = tooCold / 10 / (preset.coldMinutes.get() * 60) * (blizzard ? preset.blizzardCold.get() : 1);
-        else change = -1 / (SLOW_WARMING * preset.warmUpSeconds.get());
+        else change = chillPerSecond(preset.coldStart.get() - tooCold) * (tooCold > 0 && blizzard ? preset.blizzardCold.get() : 1);
         double chill = Math.clamp(before + change, 0, 1);
         if (chill != before) player.setData(CHILL, chill);
         if (before < FIRST_CHILL && chill >= FIRST_CHILL) player.sendOverlayMessage(Component.translatable("aeolian.cold.starts"));
