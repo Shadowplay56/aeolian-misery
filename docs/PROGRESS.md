@@ -5,7 +5,7 @@
 - [x] **1. Foundation:** project, config, scheduler, climate and wind service, debug commands, CI build, game-test setup.
   - Also done early, because blocks placed before it exists can never be recognised: placed-block tracking.
   - [x] User playtest (2026-12-27)
-- [x] **2. Dunes:** solver with unit tests, in-world sand, villages, `/aeolian simulate`, `debug markbuilt`. Pictures at 0, 25, 100 and 200 sweeps: `docs/milestone2/`.
+- [x] **2. Dunes:** solver with unit tests, in-world sand, villages, `/aeolian simulate`, `markbuilt`. Pictures at 0, 25, 100 and 200 sweeps: `docs/milestone2/`.
   - Measured in a real desert with a village (one player, simulation distance 16, 1 sweep per day): Aeolian 0.11 ms per tick on average, longest 5.2 ms, 9,390 blocks changed per minute. At 20 sweeps per day: 0.61 ms, longest 5.4 ms, 121,370 blocks. Sand count exactly the same before and after, also after reopening the world.
   - [x] User playtest and go for the whole idea (2026-12-27), 0.5 sweeps per day
   - [x] Changes the user asked for: sand takes the colour of its biome, `simulate` moves the wind on, dead bushes and cacti regrow

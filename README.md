@@ -77,12 +77,8 @@ Before the first winter you need warm clothing, a fire, and food that keeps.
 | `/aeolian season get`, `season set winter 10` | Shows or sets the season and its day |
 | `/aeolian wind get`, `wind set 45 1`, `wind set natural` | Shows the wind, sets its direction in degrees and strength from 0 to 1, or lets it blow by itself again |
 | `/aeolian simulate 50` | Lets the wind around you do the work of many days at once |
-| `/aeolian debug body` | Your load, tiredness, infection and heat, and how fast you walk and work |
-| `/aeolian debug body fever` | Gives you this trouble, to try it out: `bleeding`, `leg`, `infection`, `fever`, `tired`, `exhausted`, `scurvy`, `overheated`. `none` takes all away |
-| `/aeolian debug start` | How long you would live here without a fire, and how many ways lead to milder land |
 | `/aeolian perf` | How long Aeolian takes per tick |
-| `/aeolian debug temperature`, `stability`, `air`, `heightmap`, `built` | What the mod thinks about the place where you are, or the block you look at |
-| `/aeolian debug markbuilt <from> <to>` | Protects everything in a box as if players had built it. This helps for builds from before the mod |
+| `/aeolian markbuilt <from> <to>` | Protects everything in a box as if players had built it. This helps for builds from before the mod |
 
 ## Servers
 

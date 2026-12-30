@@ -34,7 +34,7 @@ One jar with independent modules: `wind`, `seasons`, `snow`, `fire`, `water`, `e
 - **Time.** Work follows the day counter. Aeolian keeps its own calendar that follows the game clock but never runs back when the time is set back. If players sleep, queue the skipped work over the next minutes. Store each chunk's last-simulated time. Seasonal state (snow depth, ice, leaves) is computed directly on load; dunes simply freeze while unloaded.
 - **Scope.** Overworld only by default. The Nether and End keep only thirst.
 
-Debug commands, needed from milestone 1: `/aeolian wind set|get`, `season set`, `simulate <sweeps>` (fast-forward the area around you), `debug heightmap|temperature|stability|air`, `debug built [pos]` (without a position: the block you look at), `debug markbuilt <from> <to>` (marks everything in a box as built, for test houses made with /fill), `perf`. At startup the log lists every setting that differs from its current default.
+Debug commands, needed from milestone 1: `/aeolian wind set|get`, `season set`, `simulate <sweeps>` (fast-forward the area around you), `debug heightmap|temperature|stability|air`, `debug built [pos]` (without a position: the block you look at), `markbuilt <from> <to>` (marks everything in a box as built, for test houses made with /fill), `perf`. Since 0.2.2 everything under `debug` is only in the dev runs (`src/gametest/.../DebugCommands`), because CurseForge refuses release files with debug commands. At startup the log lists every setting that differs from its current default.
 
 ## 4. Drift solver: sand
 

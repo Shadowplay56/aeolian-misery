@@ -14,7 +14,7 @@ It is meant to be as hard as Better Than Wolves, and still fair. Every danger ha
 - **Monsters:** They are stronger and come to noise and blood. Zombies dig through everything softer than stone. Creepers hardly hiss.
 - **Farming:** Crops grow at a quarter of the speed and use up the soil.
 - **Fire:** In a closed room it uses up the air. Leave a door or a hole in the roof.
-- **Sleep:** A night costs food and water. Not sleeping is worse.
+- **Sleep:** A night costs food and water. Not sleeping is worse: stay awake too long and you may hear and see things that aren't there. You can switch this off in the settings.
 - **Death:** You wake up weak and far from where the world begins, and nobody tells you where. Beds don't change that.
 
 The first time something happens to you, the chat says what it is and what helps.

@@ -428,8 +428,8 @@ public final class AeolianGameTests {
         expected.put("season set spring", "spring, day 1 of 24");
         expected.put("season get", "spring, day 1 of 24");
         expected.put("simulate 3", "3 of 3 sweeps (");
-        expected.put("debug markbuilt ~ ~-1 ~ ~1 ~-1 ~", "Marked ");
-        expected.put("debug markbuilt ~-8 ~ ~-8 ~8 ~200 ~8", "limit is 32768");
+        expected.put("markbuilt ~ ~-1 ~ ~1 ~-1 ~", "Marked ");
+        expected.put("markbuilt ~-8 ~ ~-8 ~8 ~200 ~8", "limit is 32768");
         expected.put("debug built", "A player is required");
         expected.put("debug thirst 5", "A player is required");
         expected.put("debug heightmap", "Surface from y ");

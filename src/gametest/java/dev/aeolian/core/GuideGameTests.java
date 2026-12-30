@@ -57,7 +57,7 @@ public final class GuideGameTests {
             helper.fail("everybody should get a guidebook: " + e.getMessage());
         }
         helper.assertTrue(player.has(Guide.BOOK.get()), "the guidebook should be in the inventory");
-        for (String other : List.of("season set winter", "wind get", "simulate 1", "perf", "debug body")) {
+        for (String other : List.of("season set winter", "wind get", "simulate 1", "perf", "markbuilt ~ ~ ~ ~ ~ ~", "debug body")) {
             try {
                 commands.execute("aeolian " + other, anybody);
             } catch (CommandSyntaxException e) {
