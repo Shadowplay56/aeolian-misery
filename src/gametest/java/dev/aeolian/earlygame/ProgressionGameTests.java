@@ -55,7 +55,6 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -109,23 +108,12 @@ public final class ProgressionGameTests {
 
     static {
         for (ResourceKey<Biome> biome : List.of(Biomes.FOREST, Biomes.DESERT, Biomes.SNOWY_PLAINS, Biomes.SAVANNA)) {
-            TESTS.put("steps_1_to_13_can_be_reached_in_" + biome.identifier().getPath(), helper -> whenAwake(helper, new BlockPos(3, 2, 3), () -> reachable(helper, biome)));
+            TESTS.put("steps_1_to_13_can_be_reached_in_" + biome.identifier().getPath(), helper -> reachable(helper, biome));
         }
-        TESTS.put("no_vanilla_recipe_or_drop_skips_a_step", helper -> whenAwake(helper, new BlockPos(3, 2, 3), () -> skips(helper)));
+        TESTS.put("no_vanilla_recipe_or_drop_skips_a_step", ProgressionGameTests::skips);
     }
 
     private ProgressionGameTests() {}
-
-    /** Drops can't be found in a chunk that isn't awake, nor does anything fall there, and the game keeps only one chunk of a plate awake. */
-    public static void whenAwake(GameTestHelper helper, BlockPos spot, Runnable test) {
-        BlockPos pos = helper.absolutePos(spot);
-        ChunkPos chunk = ChunkPos.containing(pos);
-        helper.getLevel().setChunkForced(chunk.x(), chunk.z(), true);
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) helper.getLevel().getChunk(chunk.x() + x, chunk.z() + z);
-        helper.startSequence().thenWaitUntil(() -> {
-            helper.assertTrue(helper.getLevel().isPositionEntityTicking(pos), "waiting for the chunk");
-        }).thenExecute(test);
-    }
 
     private static Set<Item> items(ItemLike... items) {
         return Stream.of(items).map(ItemLike::asItem).collect(Collectors.toCollection(LinkedHashSet::new));

@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -136,9 +137,27 @@ public final class AeolianGameTests {
 
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, helper -> TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), test)));
-        event.register(Registries.TEST_FUNCTION, helper -> MiseryGameTests.TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), test)));
+        event.register(Registries.TEST_FUNCTION, helper -> TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), whenAwake(test))));
+        event.register(Registries.TEST_FUNCTION, helper -> MiseryGameTests.TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), whenAwake(test))));
         event.register(Registries.TEST_ENVIRONMENT_DEFINITION_TYPE, helper -> helper.register(Aeolian.id("misery"), MiseryEnvironment.CODEC));
+    }
+
+    /**
+     * The game keeps only one chunk of a plate awake and doesn't wait for it, and the server runs through its ticks faster than land is made.
+     * Nothing falls or walks in a chunk that isn't awake, and drops can't be found there.
+     */
+    private static Consumer<GameTestHelper> whenAwake(Consumer<GameTestHelper> test) {
+        return helper -> {
+            ServerLevel level = helper.getLevel();
+            List<BlockPos> corners = Stream.of(new BlockPos(0, 2, 0), new BlockPos(6, 2, 0), new BlockPos(0, 2, 6), new BlockPos(6, 2, 6)).map(helper::absolutePos).toList();
+            for (BlockPos corner : corners) {
+                ChunkPos chunk = ChunkPos.containing(corner);
+                level.setChunkForced(chunk.x(), chunk.z(), true);
+                for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.getChunk(chunk.x() + x, chunk.z() + z);
+            }
+            helper.startSequence().thenWaitUntil(() -> helper.assertTrue(corners.stream().allMatch(level::isPositionEntityTicking), "waiting for the plate"))
+                    .thenExecute(() -> test.accept(helper));
+        };
     }
 
     @SubscribeEvent
@@ -250,16 +269,14 @@ public final class AeolianGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos start = new BlockPos(2, 5, 2);
         BlockPos end = new BlockPos(2, 1, 2);
-        ProgressionGameTests.whenAwake(helper, end, () -> {
-            helper.setBlock(end.below(), Blocks.STONE);
-            place(helper, Items.SAND, start);
-            helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "placed sand should be tracked before it falls");
-            helper.succeedWhen(() -> {
-                helper.assertBlockPresent(Blocks.SAND, end);
-                helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(end)), "sand should still be tracked where it landed");
-                helper.setBlock(start, Blocks.STONE);
-                helper.assertFalse(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "the old spot should be forgotten");
-            });
+        helper.setBlock(end.below(), Blocks.STONE);
+        place(helper, Items.SAND, start);
+        helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "placed sand should be tracked before it falls");
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.SAND, end);
+            helper.assertTrue(PlacedBlocks.isBuilt(level, helper.absolutePos(end)), "sand should still be tracked where it landed");
+            helper.setBlock(start, Blocks.STONE);
+            helper.assertFalse(PlacedBlocks.isBuilt(level, helper.absolutePos(start)), "the old spot should be forgotten");
         });
     }
 

@@ -34,7 +34,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -70,13 +69,8 @@ public final class AnimalGameTests {
 
     private AnimalGameTests() {}
 
-    /** Plates are six blocks apart, and the game keeps only one chunk of each awake. */
     private static void floor(GameTestHelper helper, Block block) {
         for (int x = 1; x < 6; x++) for (int z = 1; z < 6; z++) helper.setBlock(new BlockPos(x, FLOOR.getY(), z), block);
-        for (int x : new int[] {1, 5}) for (int z : new int[] {1, 5}) {
-            ChunkPos chunk = ChunkPos.containing(helper.absolutePos(new BlockPos(x, 0, z)));
-            helper.getLevel().setChunkForced(chunk.x(), chunk.z(), true);
-        }
     }
 
     private static AABB plate(GameTestHelper helper) {
