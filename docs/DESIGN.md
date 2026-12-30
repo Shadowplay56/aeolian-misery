@@ -430,3 +430,4 @@ Found in the playtest of milestone 8:
 | 78 | Lithium leaves campfires alone | It stops ticking those where nothing cooks, and ours would have burned for ever. |
 | 79 | Land gets its snow only when the game knows who is there (2026-12-30) | The user woke up below 19 layers of snow. The game finds players and animals in a chunk only once the land two chunks around is loaded too, the visit waited for one. Nobody was lifted, and animals in new winter land suffocated as well |
 | 80 | Whoever hits a tree with something in the hand is told about the axe, not about bare hands | Report of the user, with a knife |
+| 81 | Both mods are under LGPL-3.0 with two additional terms, see `NOTICE` (2026-12-30) | Decision of the user: modpacks and changed versions are fine, claiming the mod as one's own is not |

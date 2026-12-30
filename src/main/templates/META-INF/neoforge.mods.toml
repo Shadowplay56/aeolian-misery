@@ -3,6 +3,7 @@ license="${mod_license}"
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
+authors="Shadowplay56"
 displayName="${mod_name}"
 description='''
 The hard version of Aeolian: seasons, wind and a slow early game, and a world that wants you dead.

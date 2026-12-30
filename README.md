@@ -88,6 +88,10 @@ Before the first winter you need warm clothing, a fire, and food that keeps.
 
 All changes to the world share 3 ms per tick (`tickBudgetMs`). What doesn't fit is done later, never dropped. Land that players come back to after more than a day is only shown once it has caught up, so distant land may appear a little later than usual.
 
+## Licence
+
+Free software under the [GNU Lesser General Public License, version 3](COPYING.LESSER), with two additional rules in [NOTICE](NOTICE): Shadowplay56 stays named as the author, and nobody may pass the mod off as their own. Modpacks are welcome, no need to ask. Whoever publishes a changed version says that it is changed and shares its source code.
+
 ## Credits
 
 Ideas for the slow early game, and for how unforgiving this version is, come from Better Than Wolves. The dunes follow the model of B. T. Werner, "Eolian dunes: computer simulations and attractor interpretation" (Geology, 1995). Aeolian uses no code or assets of other mods.

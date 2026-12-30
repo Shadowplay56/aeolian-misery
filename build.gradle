@@ -77,7 +77,10 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.named('jar') { from sourceSets.drift.output }
+tasks.named('jar') {
+    from sourceSets.drift.output
+    from(['COPYING', 'COPYING.LESSER', 'NOTICE']) { into 'META-INF' }
+}
 tasks.named('test') {
     useJUnitPlatform()
     systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'

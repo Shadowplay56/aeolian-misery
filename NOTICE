@@ -1,0 +1,35 @@
+Aeolian and Aeolian: Misery
+Copyright (C) 2026 Shadowplay56
+
+Source code:
+  https://github.com/Shadowplay56/aeolian
+  https://github.com/Shadowplay56/aeolian-misery
+
+These mods are free software: you can redistribute them and/or modify them
+under the terms of version 3 of the GNU Lesser General Public License as
+published by the Free Software Foundation, supplemented by the additional terms
+below. The files COPYING.LESSER and COPYING next to this one hold the license.
+
+They are distributed in the hope that they will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the license for more details.
+
+
+Additional terms under section 7 of the GNU General Public License, version 3
+
+1. Author attribution (section 7, letter b). You must preserve this file, with
+   its copyright notice and its links to the source code, and you must preserve
+   the name Shadowplay56 among the authors in META-INF/neoforge.mods.toml,
+   which the game displays in its list of mods.
+
+2. Origin (section 7, letter c). You must not misrepresent the origin of these
+   mods, for example by claiming to be their original author. Modified versions
+   must be marked as different from the original in their name or description.
+
+
+Not covered by this license
+
+- The pictures in the guidebook show textures of Minecraft, which belong to
+  Mojang.
+- The Gradle wrapper (gradlew, gradlew.bat, gradle/wrapper) comes from the
+  Gradle project and is under the Apache License, version 2.0.
