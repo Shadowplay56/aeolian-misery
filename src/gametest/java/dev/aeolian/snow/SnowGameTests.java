@@ -312,7 +312,11 @@ public final class SnowGameTests {
             helper.assertTrue(depth(level, foot.offset(-20, 0, -20)) >= 8, "outside the snow should be deep");
             SnowField field = new SnowField(level);
             field.set(field.column(path.getX(), path.getZ()), 6);
+            // The wind may blow snow onto a path that has just been cleared, so it rests for this visit.
+            double usual = AeolianConfig.SNOW_SWEEPS_PER_DAY.get();
+            AeolianConfig.SNOW_SWEEPS_PER_DAY.set(0.0);
             visit(level, foot, MIDWINTER, MIDWINTER + 0.001);
+            AeolianConfig.SNOW_SWEEPS_PER_DAY.set(usual);
             helper.assertValueEqual(depth(level, path), 1, "layers left once villagers have shovelled");
         });
         helper.succeed();
