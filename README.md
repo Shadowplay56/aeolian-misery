@@ -37,6 +37,7 @@ Download the jar from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 - **Winter.** Snow piles up by the layer. Lakes freeze from the shore, and thin ice breaks under runners and riders. Flat roofs creak and break unless something holds them up, steep ones shed their snow. Steep slopes can come down as avalanches. Blizzards take your sight and your warmth.
 - **Spring and summer.** Meltwater and rain stand in hollows, turn paths to mud and drown crops. In a dry summer ponds sink, grass turns yellow, and fire runs with the wind. Water, paths, sand and burnt ground stop it. Dirt walls slump in the rain, and wet wood doesn't burn.
 - **Early game.** No punching trees. Knap flint, make a knife, rope and an axe, fell trees, drill fire, fire clay, crack rock with fire and water, burn charcoal, cast a copper pickaxe and hammer your first iron. The advancements lead through it.
+- **Steel.** Iron is not the end: diamonds need steel tools. Steel takes graphite, a crucible, a furnace that only a strong wind heats enough, and a steady hand at the anvil and the water.
 - **Animals.** Large animals leave a carcass that you carry or drag home, hang on a hook and cut up. Wool has to be washed, combed and spun before it becomes a bed.
 - **Caves.** Wide ceilings come down when they lose their support, so leave pillars or put up support beams. Deep dead ends have bad air. A bird in a cage passes out before you do.
 - **Your body.** Thirst, river water you should boil first, cold, and armour too heavy to swim in.

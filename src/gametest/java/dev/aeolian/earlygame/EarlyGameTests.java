@@ -80,7 +80,7 @@ public final class EarlyGameTests {
 
     private EarlyGameTests() {}
 
-    static List<ItemStack> dropsNear(GameTestHelper helper, BlockPos pos, double radius) {
+    public static List<ItemStack> dropsNear(GameTestHelper helper, BlockPos pos, double radius) {
         List<ItemStack> stacks = new ArrayList<>();
         for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(radius))) {
             stacks.add(entity.getItem());
@@ -89,12 +89,12 @@ public final class EarlyGameTests {
         return stacks;
     }
 
-    static int count(List<ItemStack> stacks, ItemLike item) {
+    public static int count(List<ItemStack> stacks, ItemLike item) {
         return stacks.stream().filter(stack -> stack.is(item.asItem())).mapToInt(ItemStack::getCount).sum();
     }
 
     /** Breaks this block many times and returns everything it dropped. */
-    static List<ItemStack> breakMany(GameTestHelper helper, TestPlayer player, BlockState state, int times) {
+    public static List<ItemStack> breakMany(GameTestHelper helper, TestPlayer player, BlockState state, int times) {
         BlockPos pos = helper.absolutePos(SPOT);
         List<ItemStack> drops = new ArrayList<>();
         ItemStack tool = player.getMainHandItem().copy();
@@ -565,10 +565,17 @@ public final class EarlyGameTests {
     private static void luckyFinds(GameTestHelper helper) {
         helper.assertValueEqual(count(roll(helper, "entities/iron_golem", true, 20), Items.IRON_INGOT), 0, "iron from golems");
         helper.assertTrue(count(roll(helper, "chests/simple_dungeon", false, 200), Items.IRON_INGOT) > 0, "a chest should be able to hold iron");
+        List<Item> beyondIron = List.of(Items.DIAMOND, Items.OBSIDIAN, Items.IRON_SPEAR);
+        for (Item item : beyondIron) helper.assertTrue(count(roll(helper, "chests/village/village_weaponsmith", false, 200), item) > 0, "a smith's chest should be able to hold " + item);
         AeolianConfig.preset().luckyFinds.set(false);
         try {
             helper.assertValueEqual(count(roll(helper, "chests/simple_dungeon", false, 200), Items.IRON_INGOT), 0, "iron from chests without lucky finds");
+            List<ItemStack> smith = roll(helper, "chests/village/village_weaponsmith", false, 200);
+            for (Item item : beyondIron) helper.assertValueEqual(count(smith, item), 0, item + " from a smith's chest without lucky finds");
+            AeolianConfig.toggle(Part.STEEL).set(false);
+            helper.assertTrue(count(roll(helper, "chests/village/village_weaponsmith", false, 200), Items.DIAMOND) > 0, "without steel, diamonds skip nothing");
         } finally {
+            AeolianConfig.toggle(Part.STEEL).set(true);
             AeolianConfig.preset().luckyFinds.set(true);
         }
         AeolianConfig.toggle(Part.EARLYGAME).set(false);
@@ -587,10 +594,10 @@ public final class EarlyGameTests {
         java.util.function.BiFunction<Block, Boolean, List<ItemStack>> take = (block, own) -> {
             level.setBlockAndUpdate(pos, block.defaultBlockState());
             if (own) PlacedBlocks.markAll(level, pos, pos);
-            new TestPlayer(helper).hold(Items.COPPER_PICKAXE).gameMode.destroyBlock(pos);
+            new TestPlayer(helper).hold(Items.IRON_PICKAXE).gameMode.destroyBlock(pos);
             return dropsNear(helper, pos, 1.5);
         };
-        List<Block> skips = List.of(Blocks.OAK_PLANKS, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.CAMPFIRE);
+        List<Block> skips = List.of(Blocks.OAK_PLANKS, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.CAMPFIRE, Blocks.DIAMOND_BLOCK);
         AeolianGameTests.insideStructure(helper, pos, () -> {
             for (Block block : skips) helper.assertFalse(take.apply(block, false).isEmpty(), block + " from a village should drop something by default");
             AeolianConfig.preset().villageFinds.set(false);

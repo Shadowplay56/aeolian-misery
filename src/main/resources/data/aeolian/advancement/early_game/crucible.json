@@ -1,0 +1,31 @@
+{
+  "parent": "aeolian:early_game/graphite",
+  "display": {
+    "icon": {
+      "id": "aeolian:crucible"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.crucible.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.crucible.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aeolian:crucible"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

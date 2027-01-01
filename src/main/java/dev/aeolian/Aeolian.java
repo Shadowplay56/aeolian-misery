@@ -15,6 +15,7 @@ import dev.aeolian.food.Food;
 import dev.aeolian.misery.Misery;
 import dev.aeolian.seasons.Seasons;
 import dev.aeolian.snow.Snow;
+import dev.aeolian.steel.Steel;
 import dev.aeolian.water.Puddles;
 import dev.aeolian.water.WetWood;
 import net.minecraft.resources.Identifier;
@@ -35,6 +36,7 @@ public final class Aeolian {
         ChunkData.TYPES.register(modBus);
         EarlyGame.register(modBus);
         Iron.register(modBus);
+        Steel.register(modBus);
         Thirst.register(modBus);
         Seasons.register(modBus);
         Snow.register(modBus);

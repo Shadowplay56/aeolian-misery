@@ -1,0 +1,31 @@
+{
+  "parent": "aeolian:early_game/wind_furnace",
+  "display": {
+    "icon": {
+      "id": "aeolian:graphite"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.graphite.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.graphite.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aeolian:graphite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

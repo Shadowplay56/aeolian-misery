@@ -100,6 +100,7 @@ public final class Guide {
                     "primitive_campfire fire_drill", PICTURE),
             new Chapter("metal", Part.EARLYGAME, "aeolian:copper_pickaxe_head", PICTURE, "unfired_pickaxe_mould primitive_furnace", PICTURE,
                     "copper_pickaxe rubble_hammer iron_lump", "bellows brick_furnace"),
+            new Chapter("steel", Part.STEEL, "aeolian:steel_ingot", "unfired_crucible filled_crucible", "wind_furnace", "steel_pickaxe diamond_pickaxe"),
             new Chapter("water", Part.BODY, "aeolian:clay_pot", PICTURE, "unfired_clay_pot unfired_clay_bucket waterskin"),
             new Chapter("cold", Part.BODY, "minecraft:leather_chestplate", PICTURE, "lined_leather_chestplate"),
             new Chapter("food", Part.FOOD, "aeolian:dried_meat", numbers -> List.of(numbers.rawDays.get(), numbers.cookedDays.get(), numbers.cropDays.get()),

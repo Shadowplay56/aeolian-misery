@@ -11,6 +11,8 @@ WOOD, FIBRE, ROPE = (124, 92, 52), (142, 160, 74), (186, 156, 96)
 CLAY, FIRED, MUD = (160, 166, 179), (168, 96, 62), (134, 104, 80)
 COPPER, WATER, MURKY = (206, 112, 78), (62, 124, 208), (92, 116, 84)
 COAL, EMBER = (38, 36, 36), (240, 132, 32)
+GRAPHITE, STEEL = (58, 61, 72), (104, 114, 132)
+FLAKES = [(1, 5), (8, 4), (5, 9), (11, 10), (1, 13), (7, 15)]
 IRON, RUST, GLOW = (116, 114, 118), (150, 106, 82), (255, 206, 96)
 
 
@@ -107,6 +109,34 @@ def bucket(name, color, content=None):
     for y in range(5, 14):
         image.rect(color, 3 + (y - 5) // 4, y, 12 - (y - 5) // 4, y)
     return image.rect(content or DARK, 4, 5, 11, 6).line(ROPE, 3, 4, 7, 1).line(ROPE, 12, 4, 8, 1)
+
+
+def crucible(name, color, content=None):
+    """A tall pot with a thick rim, narrower at the foot."""
+    image = Image(name)
+    for y in range(3, 15):
+        image.rect(color, 3 + (y - 3) // 4, y, 12 - (y - 3) // 4, y)
+    return image.rect(color, 2, 2, 13, 4).rect(content or (34, 32, 34), 4, 2, 11, 3)
+
+
+def wind_furnace(name, *fire):
+    """The opening, to be laid over bricks: an iron frame, and a fire from the outside to the inside."""
+    image = Image(name).rect(IRON, 3, 4, 12, 15).rect((24, 22, 24), 4, 5, 11, 15)
+    for i, color in enumerate(fire):
+        image.rect(color, 4 + i, 8 + i, 11 - i, 15)
+    return image.line((150, 148, 152), 3, 4, 12, 4)
+
+
+def flakes(name):
+    """Silvery and slanted, because graphite lies beside coal and has to stand out from it."""
+    image = Image(name)
+    for x, y in FLAKES:
+        image.line((70, 74, 92), x, y, x + 3, y - 3, 2).line((176, 184, 206), x + 1, y - 1, x + 3, y - 3)
+    return image
+
+
+def hot_steel(name, color, light):
+    return Image("item/hot_steel_" + name).line(color, 2, 11, 9, 7, 5).line(color, 2, 12, 9, 8, 5).line(light, 3, 10, 9, 7, 4)
 
 
 def guidebook(cover, page, clasp, drift):
@@ -349,6 +379,16 @@ IMAGES = [
     Image("block/hide_rug", (142, 98, 66)).blobs((226, 214, 196), 5, 4).blobs((110, 72, 46), 4, 3),
     Image("block/scorched_ground", (46, 41, 38)).blobs((33, 30, 28), 9, 2.4).blobs((58, 53, 49), 5, 1.4),
     Image("block/scorched_ground_side", MUD).blobs((112, 84, 60), 9).rect((48, 42, 38), 0, 0, 15, 2).dot((48, 42, 38), (2, 3), (3, 3), (7, 3), (10, 3), (11, 3), (11, 4), (14, 3)),
+    flakes("block/graphite"),
+    Image("item/graphite").oval(GRAPHITE, 7.5, 8.5, 5.4, 4.6).oval((104, 108, 122), 6, 7, 2, 1.2).line((104, 108, 122), 8, 10, 11, 9).line((38, 40, 48), 5, 11, 9, 12),
+    wind_furnace("block/wind_furnace_front"), wind_furnace("block/wind_furnace_front_lit_0", (92, 26, 16), (146, 40, 20)),
+    wind_furnace("block/wind_furnace_front_lit_1", (190, 70, 18), (236, 124, 28), (252, 168, 52)), wind_furnace("block/wind_furnace_front_lit_2", (250, 176, 70), (255, 226, 150), (255, 250, 232)),
+    crucible("item/unfired_crucible", (128, 132, 142)), crucible("item/crucible", (92, 74, 70)),
+    crucible("item/filled_crucible", (92, 74, 70), COAL).dot((206, 204, 204), (5, 2), (8, 2), (9, 3), (6, 3), (10, 1), (7, 1)).dot(COAL, (6, 1), (8, 1), (9, 1)),
+    Image("item/raw_steel").oval(STEEL, 7.5, 9, 5, 4.4).oval((58, 64, 76), 5.5, 10, 1.6, 1.4).oval((58, 64, 76), 10.5, 8, 1.4, 1.2).oval((146, 156, 172), 8, 6.5, 1.8, 1),
+    Image("item/glowing_steel").oval((250, 150, 40), 7.5, 9, 5, 4.4).oval((255, 236, 170), 7, 8.5, 3.2, 2.6).dot((206, 92, 28), (4, 11), (11, 11), (10, 6), (5, 12)),
+    hot_steel("yellow", (255, 206, 84), (255, 246, 196)), hot_steel("cherry", (206, 40, 30), (244, 88, 60)), hot_steel("dull", (92, 48, 46), (122, 66, 62)),
+    Image("item/steel_ingot").line(STEEL, 2, 11, 9, 7, 5).line(STEEL, 2, 12, 9, 8, 5).line((168, 180, 198), 3, 10, 9, 7, 4).line((206, 216, 230), 3, 10, 9, 6),
     Image("item/bandage").rect((214, 206, 176), 3, 5, 12, 11).line((168, 158, 124), 3, 7, 12, 7).line((168, 158, 124), 3, 9, 12, 9).line((214, 206, 176), 12, 11, 14, 13, 2),
     Image("item/herb_dressing").rect((214, 206, 176), 3, 5, 12, 11).line((168, 158, 124), 3, 8, 12, 8).oval(FIBRE, 7.5, 8, 3, 2.4).dot((236, 206, 66), (6, 7), (9, 8), (7, 9)),
     Image("item/splint").line(WOOD, 4, 2, 4, 14, 2).line(WOOD, 10, 2, 10, 14, 2).rect(ROPE, 3, 5, 12, 6).rect(ROPE, 3, 10, 12, 11),

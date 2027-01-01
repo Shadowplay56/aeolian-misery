@@ -10,6 +10,7 @@ Only where NeoForge has no hook. All are in `dev.aeolian.mixin`. None replaces a
 | `LivingEntityMixin` | A mob that has passed out in bad air does nothing | The game's own switch, `NoAI`, also stops falling and being pulled, and is saved with the mob. Goals can be blocked by events, but villagers and goats don't use them. |
 | `ServerLevelMixin` | `ServerLevel.tickPrecipitation` places no snow and ice of its own while the snow module is on, and fills cauldrons by season | It only knows the biome and one layer of snow. The game rule for the depth of snow stops snow, but not ice. |
 | `WeatherEffectRendererMixin` (client) | Draws rain or snow by season | The renderer asks the biome directly. |
+| `CampfireSmokeParticleMixin` (client) | Smoke of campfires, charcoal stacks and wind furnaces leans with the wind | Particles have no event, and the smoke of the game's own campfires has to lean too. |
 | `SpreadingSnowyBlockMixin` | Grass survives below more than one layer of snow | The game turns it to dirt. After one winter no meadow would be left. |
 | `PlayerChunkSenderMixin` | Land that is not up to date yet is sent later | The events around sending a chunk can't be cancelled. What is left out stays in the game's own queue. |
 | `FoodDataAccessor` | Reads a player's exhaustion | A blizzard doubles what the player uses up, and the game has no getter for it. |

@@ -1,0 +1,32 @@
+{
+  "parent": "aeolian:early_game/steel_pickaxe",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.diamond.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.diamond.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:diamond"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

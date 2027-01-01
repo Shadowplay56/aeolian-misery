@@ -16,15 +16,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 final class PrimitiveFurnaceBlockEntity extends BlockEntity {
     private static final int MOST_COPPER = 9;
-    private static final int MOST_IRON = 3;
 
     Hearth hearth = new Hearth();
     private int solid;
     private int molten;
-    /** Cold lumps and glowing ones. Never together with copper. */
+    /** Cold lumps and glowing ones, all of one metal. Never together with copper. */
+    private HotMetal metal = HotMetal.IRON;
     private int lumps;
     private int glowing;
     private int progress;
@@ -61,12 +62,14 @@ final class PrimitiveFurnaceBlockEntity extends BlockEntity {
         return true;
     }
 
-    boolean hasOtherMetal(boolean iron) {
-        return iron ? solid + molten > 0 : lumps + glowing > 0;
+    /** Whether there is anything else in it than this. Null is copper. */
+    boolean hasOtherMetal(@Nullable HotMetal than) {
+        return than != null && solid + molten > 0 || than != metal && lumps + glowing > 0;
     }
 
-    boolean addIron() {
-        if (lumps + glowing >= MOST_IRON) return false;
+    boolean addLump(HotMetal of) {
+        if (lumps + glowing >= of.fits()) return false;
+        metal = of;
         lumps++;
         update();
         return true;
@@ -76,7 +79,7 @@ final class PrimitiveFurnaceBlockEntity extends BlockEntity {
     ItemStack takeClump() {
         glowing--;
         update();
-        return GlowingClumpItem.fresh(level);
+        return GlowingClumpItem.fresh(level, metal);
     }
 
     /** Takes this much molten copper out, or nothing if there isn't enough or the fire is out. */
@@ -92,7 +95,7 @@ final class PrimitiveFurnaceBlockEntity extends BlockEntity {
         List<ItemStack> items = new ArrayList<>();
         if (solid > 0) items.add(new ItemStack(Items.RAW_COPPER, solid));
         if (molten > 0) items.add(new ItemStack(Items.COPPER_INGOT, molten));
-        if (lumps + glowing > 0) items.add(Iron.LUMP.toStack(lumps + glowing));
+        if (lumps + glowing > 0) items.add(new ItemStack(metal.cold(), lumps + glowing));
         solid = 0;
         molten = 0;
         lumps = 0;
@@ -103,7 +106,7 @@ final class PrimitiveFurnaceBlockEntity extends BlockEntity {
     }
 
     Component describe() {
-        return lumps + glowing > 0 ? Component.translatable("aeolian.furnace.iron", lumps, glowing, hearth.burnsFor())
+        return lumps + glowing > 0 ? Component.translatable(metal == HotMetal.IRON ? "aeolian.furnace.iron" : "aeolian.furnace.steel", lumps, glowing, hearth.burnsFor())
                 : Component.translatable("aeolian.furnace.status", solid, molten, hearth.burnsFor());
     }
 
@@ -127,6 +130,7 @@ final class PrimitiveFurnaceBlockEntity extends BlockEntity {
         hearth = input.read("Hearth", Hearth.CODEC.codec()).orElseGet(Hearth::new);
         solid = input.getIntOr("Solid", 0);
         molten = input.getIntOr("Molten", 0);
+        metal = input.getBooleanOr("Steel", false) ? HotMetal.STEEL : HotMetal.IRON;
         lumps = input.getIntOr("Lumps", 0);
         glowing = input.getIntOr("Glowing", 0);
         progress = input.getIntOr("Progress", 0);
@@ -138,6 +142,7 @@ final class PrimitiveFurnaceBlockEntity extends BlockEntity {
         output.store("Hearth", Hearth.CODEC.codec(), hearth);
         output.putInt("Solid", solid);
         output.putInt("Molten", molten);
+        output.putBoolean("Steel", metal == HotMetal.STEEL);
         output.putInt("Lumps", lumps);
         output.putInt("Glowing", glowing);
         output.putInt("Progress", progress);

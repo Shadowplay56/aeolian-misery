@@ -91,6 +91,10 @@ public final class ClayPotBlock extends Block {
         return state.setValue(OVER_FIRE, neighbour.getBlock() instanceof CampfireBlock);
     }
 
+    public static boolean isFull(BlockState state) {
+        return state.is(EarlyGame.CLAY_POT) && state.getValue(LEVEL) == FULL;
+    }
+
     private static int boilTicks() {
         return AeolianConfig.preset().boilSeconds.get() * 20;
     }

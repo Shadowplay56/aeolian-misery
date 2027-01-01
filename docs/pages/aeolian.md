@@ -9,6 +9,7 @@ It has few simple rules with visible consequences: you should always be able to 
 - **Winter:** Snow piles up layer by layer. Thin ice breaks under runners, flat roofs give way under the weight, and steep slopes can come down as avalanches.
 - **Spring and summer:** Meltwater turns paths to mud. In a dry summer ponds sink, and wildfires run with the wind.
 - **Early game:** No punching trees. Knap flint, twist rope, make an axe, drill fire, fire clay, cast a copper pickaxe and hammer your first iron.
+- **Steel:** Iron is not the end, diamonds need steel tools. Steel takes graphite, a crucible, a furnace that only a strong wind heats enough, and a steady hand.
 - **Caves:** Wide ceilings collapse without pillars or support beams. Deep dead ends have bad air, so take a bird in a cage with you.
 - **Animals and food:** Large animals leave a carcass that you carry home and cut up. Food spoils, but keeps longer dried, smoked or in a snow cellar.
 - **Your body:** Thirst, cold, and armour that is too heavy to swim in.

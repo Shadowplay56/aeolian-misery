@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,glow=0,lit=false": {
+      "model": "aeolian:block/wind_furnace"
+    },
+    "facing=north,glow=1,lit=false": {
+      "model": "aeolian:block/wind_furnace"
+    },
+    "facing=north,glow=2,lit=false": {
+      "model": "aeolian:block/wind_furnace"
+    },
+    "facing=north,glow=0,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_0"
+    },
+    "facing=north,glow=1,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_1"
+    },
+    "facing=north,glow=2,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_2"
+    },
+    "facing=east,glow=0,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 90
+    },
+    "facing=east,glow=1,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 90
+    },
+    "facing=east,glow=2,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 90
+    },
+    "facing=east,glow=0,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_0",
+      "y": 90
+    },
+    "facing=east,glow=1,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_1",
+      "y": 90
+    },
+    "facing=east,glow=2,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_2",
+      "y": 90
+    },
+    "facing=south,glow=0,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 180
+    },
+    "facing=south,glow=1,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 180
+    },
+    "facing=south,glow=2,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 180
+    },
+    "facing=south,glow=0,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_0",
+      "y": 180
+    },
+    "facing=south,glow=1,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_1",
+      "y": 180
+    },
+    "facing=south,glow=2,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_2",
+      "y": 180
+    },
+    "facing=west,glow=0,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 270
+    },
+    "facing=west,glow=1,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 270
+    },
+    "facing=west,glow=2,lit=false": {
+      "model": "aeolian:block/wind_furnace",
+      "y": 270
+    },
+    "facing=west,glow=0,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_0",
+      "y": 270
+    },
+    "facing=west,glow=1,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_1",
+      "y": 270
+    },
+    "facing=west,glow=2,lit=true": {
+      "model": "aeolian:block/wind_furnace_lit_2",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,6 @@
 package dev.aeolian.earlygame;
 
-import dev.aeolian.core.AeolianConfig;
+import dev.aeolian.steel.HotSteelItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -20,11 +20,17 @@ import net.minecraft.world.level.storage.ValueOutput;
 /** Counts the hits, and the time until the clump is cold. */
 final class IronClumpBlockEntity extends BlockEntity {
     private static final int SWING_TICKS = 10;
+    /** Time to let go of the button after the last hit on an anvil. */
+    private static final int LET_GO_TICKS = 30;
 
     long coolsAt;
     private int hits;
     /** Somebody has it, so breaking the block gives nothing. */
     private boolean gone;
+
+    private HotMetal metal() {
+        return ((IronClumpBlock) getBlockState().getBlock()).metal;
+    }
 
     IronClumpBlockEntity(BlockPos pos, BlockState state) {
         super(Iron.CLUMP_ENTITY.get(), pos, state);
@@ -43,7 +49,7 @@ final class IronClumpBlockEntity extends BlockEntity {
         hammer.hurtAndBreak(1, player, hand);
         hits++;
         setChanged();
-        int needed = AeolianConfig.preset().hammerHits.get();
+        int needed = metal().hits();
         level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.35F, 1.5F + 0.4F * hits / needed);
         level.sendParticles(ParticleTypes.LAVA, worldPosition.getX() + 0.5, worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5, 3, 0.1, 0.05, 0.1, 0);
         if (hits < needed) {
@@ -51,6 +57,13 @@ final class IronClumpBlockEntity extends BlockEntity {
             return;
         }
         takeAway();
+        if (metal() == HotMetal.STEEL) {
+            player.getCooldowns().addCooldown(hammer, LET_GO_TICKS);
+            // Straight into the hands, because the time until it has to be in water is short.
+            player.getInventory().placeItemBackInInventory(HotSteelItem.fresh(level));
+            player.sendOverlayMessage(Component.translatable("aeolian.steel.forged"));
+            return;
+        }
         Block.popResource(level, worldPosition, Iron.WROUGHT_INGOT.toStack());
         player.sendOverlayMessage(Component.translatable("aeolian.iron.done"));
     }
@@ -59,14 +72,14 @@ final class IronClumpBlockEntity extends BlockEntity {
     ItemStack takeAway() {
         gone = true;
         level.removeBlock(worldPosition, false);
-        return GlowingClumpItem.until(coolsAt);
+        return GlowingClumpItem.until(coolsAt, metal());
     }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level == null || gone) return;
         gone = true;
-        Block.popResource(level, pos, level.getGameTime() < coolsAt ? GlowingClumpItem.until(coolsAt) : Iron.LUMP.toStack());
+        Block.popResource(level, pos, level.getGameTime() < coolsAt ? GlowingClumpItem.until(coolsAt, metal()) : new ItemStack(metal().cold()));
     }
 
     @Override

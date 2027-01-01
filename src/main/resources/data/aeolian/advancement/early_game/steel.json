@@ -1,0 +1,32 @@
+{
+  "parent": "aeolian:early_game/raw_steel",
+  "display": {
+    "icon": {
+      "id": "aeolian:steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.steel.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.steel.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aeolian:steel_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

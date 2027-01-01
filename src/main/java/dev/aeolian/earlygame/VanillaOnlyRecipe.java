@@ -35,12 +35,13 @@ import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
  */
 @EventBusSubscriber(modid = Aeolian.MOD_ID)
 record VanillaOnlyRecipe(Part module, CraftingRecipe recipe) implements CraftingRecipe {
-    /** Stone and copper pickaxe skip the mould, the furnace skips wrought iron and the brick furnace, a bed from wool skips the yarn. */
+    /** Stone and copper pickaxe skip the mould, the furnace skips wrought iron and the brick furnace, a bed from wool skips the yarn, a diamond tool on a stick skips the steel one. */
     static final Map<Identifier, Part> REPLACED = replaced();
 
     private static Map<Identifier, Part> replaced() {
         Map<Identifier, Part> all = new HashMap<>();
         for (String name : List.of("stone_pickaxe", "copper_pickaxe", "furnace")) all.put(Identifier.withDefaultNamespace(name), Part.EARLYGAME);
+        for (String tool : List.of("pickaxe", "axe", "shovel", "hoe", "sword", "spear")) all.put(Identifier.withDefaultNamespace("diamond_" + tool), Part.STEEL);
         for (DyeColor color : DyeColor.values()) all.put(Identifier.withDefaultNamespace(color.getName() + "_bed"), Part.ANIMALS);
         return Map.copyOf(all);
     }

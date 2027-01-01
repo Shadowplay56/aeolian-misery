@@ -1,0 +1,31 @@
+{
+  "parent": "aeolian:early_game/anvil",
+  "display": {
+    "icon": {
+      "id": "aeolian:wind_furnace"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.wind_furnace.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.wind_furnace.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aeolian:wind_furnace"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

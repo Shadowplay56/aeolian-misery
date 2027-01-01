@@ -1,0 +1,31 @@
+{
+  "parent": "aeolian:early_game/iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:anvil"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.anvil.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.anvil.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:anvil"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -36,7 +36,7 @@ import net.minecraft.world.phys.AABB;
 public final class FellingGameTests {
     public static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
     private static final int GROUND = 150;
-    private static final int RADIUS = 24;
+    public static final int RADIUS = 24;
     private static final int HEIGHT = 45;
     private static int spots;
 

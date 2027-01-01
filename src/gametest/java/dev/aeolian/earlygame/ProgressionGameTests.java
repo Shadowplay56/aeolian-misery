@@ -9,6 +9,8 @@ import dev.aeolian.animals.Animals;
 import dev.aeolian.core.AeolianConfig;
 import dev.aeolian.food.Food;
 import dev.aeolian.gametest.TestPlayer;
+import dev.aeolian.steel.GraphiteFeature;
+import dev.aeolian.steel.Steel;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -68,7 +70,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Walks everything a player can do from an empty inventory. The blocks come from the features each biome really generates, drops from
  * really breaking them with each tool, recipes from the recipe manager. The hand work of the steps is a list of rules here,
- * and {@link EarlyGameTests}, {@link IronGameTests} and {@link dev.aeolian.animals.AnimalGameTests} prove that each of them works in the world.
+ * and {@link EarlyGameTests}, {@link IronGameTests}, {@link dev.aeolian.steel.SteelGameTests} and {@link dev.aeolian.animals.AnimalGameTests} prove that each of them works in the world.
  */
 public final class ProgressionGameTests {
     public static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
@@ -88,7 +90,15 @@ public final class ProgressionGameTests {
             items(EarlyGame.COPPER_PICKAXE_HEAD, Items.COPPER_PICKAXE),
             items(Iron.CRUMB, Iron.LUMP, Iron.WROUGHT_INGOT),
             items(Items.SHEARS, Iron.CLEAVER),
-            items(Iron.BELLOWS_ITEM, Items.FURNACE, Items.IRON_INGOT, Items.IRON_PICKAXE));
+            items(Iron.BELLOWS_ITEM, Items.FURNACE, Items.IRON_INGOT, Items.IRON_PICKAXE),
+            items(Items.ANVIL),
+            items(Steel.WIND_FURNACE_ITEM),
+            items(Steel.GRAPHITE, Steel.CRUCIBLE),
+            items(Steel.FILLED_CRUCIBLE, Steel.RAW_STEEL),
+            items(Steel.STEEL_INGOT),
+            items(Steel.PICKAXE, Steel.AXE, Steel.SHOVEL, Steel.HOE, Steel.SWORD, Steel.SPEAR),
+            items(Items.DIAMOND, Items.DIAMOND_BLOCK),
+            items(Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE, Items.DIAMOND_SWORD, Items.DIAMOND_SPEAR));
     }
 
     /**
@@ -104,11 +114,12 @@ public final class ProgressionGameTests {
             "step 4, oak_planks: breaking the built oak_planks",
             "step 4, spruce_planks: breaking the built spruce_planks",
             "step 9, charcoal: breaking the built campfire",
-            "step 13, furnace: breaking the built furnace with copper_pickaxe");
+            "step 13, furnace: breaking the built furnace with copper_pickaxe",
+            "step 20, diamond_block: breaking the built diamond_block with iron_pickaxe");
 
     static {
         for (ResourceKey<Biome> biome : List.of(Biomes.FOREST, Biomes.DESERT, Biomes.SNOWY_PLAINS, Biomes.SAVANNA)) {
-            TESTS.put("steps_1_to_13_can_be_reached_in_" + biome.identifier().getPath(), helper -> reachable(helper, biome));
+            TESTS.put("steps_1_to_21_can_be_reached_in_" + biome.identifier().getPath(), helper -> reachable(helper, biome));
         }
         TESTS.put("no_vanilla_recipe_or_drop_skips_a_step", ProgressionGameTests::skips);
     }
@@ -140,6 +151,7 @@ public final class ProgressionGameTests {
             for (var placed : step) placed.value().getFeatures().forEach(holder -> {
                 ConfiguredFeature<?, ?> feature = holder.value();
                 if (feature.feature() instanceof DeadTreeFeature) blocks.add(Blocks.STRIPPED_OAK_WOOD);
+                if (feature.feature() instanceof GraphiteFeature) blocks.addAll(List.of(Steel.GRAPHITE_ORE.get(), Steel.DEEPSLATE_GRAPHITE_ORE.get()));
                 collectStates(ConfiguredFeature.DIRECT_CODEC.encodeStart(ops, feature).getOrThrow(), blocks);
             });
         }
@@ -279,6 +291,8 @@ public final class ProgressionGameTests {
                 new Source("fire-setting on copper", fire.and(has(EarlyGame.CLAY_WATER_BUCKET)).and(have -> copper), items(Items.RAW_COPPER)),
                 new Source("a covered stack of logs", TINDER_AND_DRILL.and(hasAny(ItemTags.LOGS_THAT_BURN)).and(have -> cover), items(Items.CHARCOAL)),
                 new Source("hammering", TINDER_AND_DRILL.and(has(EarlyGame.PRIMITIVE_FURNACE_ITEM)).and(hasAny(EarlyGame.HOT_FUELS)).and(has(Iron.LUMP)).and(has(Iron.HAMMER)).and(have -> naturalRock), items(Iron.WROUGHT_INGOT)),
+                new Source("a batch in the wind furnace", TINDER_AND_DRILL.and(has(Steel.WIND_FURNACE_ITEM)).and(hasAny(EarlyGame.HOT_FUELS)).and(has(Steel.FILLED_CRUCIBLE)), items(Steel.RAW_STEEL)),
+                new Source("forging and quenching", TINDER_AND_DRILL.and(has(EarlyGame.PRIMITIVE_FURNACE_ITEM)).and(hasAny(EarlyGame.HOT_FUELS)).and(has(Steel.RAW_STEEL)).and(has(Iron.HAMMER)).and(has(Items.ANVIL)).and(has(EarlyGame.CLAY_WATER_BUCKET)), items(Steel.STEEL_INGOT)),
                 new Source("the primitive furnace", TINDER_AND_DRILL.and(has(EarlyGame.PRIMITIVE_FURNACE_ITEM)).and(hasAny(EarlyGame.HOT_FUELS)).and(has(Items.RAW_COPPER).or(has(Items.COPPER_INGOT))), items(Items.COPPER_INGOT)),
                 new Source("casting", TINDER_AND_DRILL.and(has(EarlyGame.PRIMITIVE_FURNACE_ITEM)).and(hasAny(EarlyGame.HOT_FUELS)).and(has(Items.RAW_COPPER).or(has(Items.COPPER_INGOT))).and(has(EarlyGame.PICKAXE_MOULD)), items(EarlyGame.COPPER_PICKAXE_HEAD)));
     }
@@ -314,7 +328,7 @@ public final class ProgressionGameTests {
     private static void reachable(GameTestHelper helper, ResourceKey<Biome> biome) {
         ServerLevel level = helper.getLevel();
         Set<Block> blocks = withGround(featureBlocks(level, biome), biome);
-        List<Source> sources = blockSources(helper, blocks, List.of(EarlyGame.FLINT_KNIFE.get(), EarlyGame.FLINT_AXE.get(), Items.WOODEN_PICKAXE, Items.COPPER_PICKAXE), 60, "breaking ");
+        List<Source> sources = blockSources(helper, blocks, List.of(EarlyGame.FLINT_KNIFE.get(), EarlyGame.FLINT_AXE.get(), Items.WOODEN_PICKAXE, Items.COPPER_PICKAXE, Items.IRON_PICKAXE, Steel.PICKAXE.get()), 60, "breaking ");
         sources.addAll(recipeSources(level));
         sources.addAll(handWork(blocks));
         sources.addAll(animalSources(level, biome));
@@ -387,7 +401,8 @@ public final class ProgressionGameTests {
         sources.addAll(mobSources(level));
         sources.addAll(recipeSources(level));
         List<Source> own = new ArrayList<>(handWork(natural));
-        sources.stream().filter(source -> source.name.startsWith("recipe aeolian:") || source.name.endsWith(" with aeolian:flint_axe") || source.gives.contains(Iron.CRUMB.get())).forEach(own::add);
+        sources.stream().filter(source -> source.name.startsWith("recipe aeolian:") || source.name.endsWith(" with aeolian:flint_axe") || source.gives.contains(Iron.CRUMB.get())
+                || source.gives.contains(Steel.GRAPHITE.get()) || source.name.equals("recipe anvil")).forEach(own::add);
         sources.removeAll(own);
 
         // For each step: can one of its things be had with only what earlier steps give, and without the mod's own way to it?

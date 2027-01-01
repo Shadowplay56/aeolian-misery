@@ -258,7 +258,7 @@ final class AeolianClient {
         TypedEntityData<EntityType<?>> caged = stack.is(Caves.CAGE_ITEM) ? stack.get(DataComponents.ENTITY_DATA) : null;
         if (caged != null) event.getToolTip().add(caged.type().getDescription().copy().withStyle(ChatFormatting.GRAY));
         double weight = AeolianConfig.enabled(Part.BODY) ? Weight.of(stack) : 0;
-        if (weight > 0) event.getToolTip().add(Component.translatable("aeolian.weight.tooltip", (int) weight, AeolianConfig.preset().sinkWeight.get().intValue()).withStyle(ChatFormatting.GRAY));
+        if (weight > 0) event.getToolTip().add(Component.translatable("aeolian.weight.tooltip", (int) weight).withStyle(ChatFormatting.GRAY));
         if (event.getEntity() != null && Burden.isOn(event.getEntity())) {
             event.getToolTip().add(Component.translatable("aeolian.load.tooltip", String.format(Locale.ROOT, "%.1f", Burden.of(stack))).withStyle(ChatFormatting.DARK_GRAY));
         }

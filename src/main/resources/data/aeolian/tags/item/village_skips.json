@@ -3,6 +3,7 @@
     "#aeolian:skips_steps",
     "#minecraft:planks",
     "minecraft:crafting_table",
-    "minecraft:charcoal"
+    "minecraft:charcoal",
+    "minecraft:diamond_block"
   ]
 }

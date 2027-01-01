@@ -100,7 +100,7 @@ public final class Collapse {
         shake(level, ceiling, falls);
         if (!falls) return false;
         CRACKING.add(new Cracking(level, ceiling, level.getGameTime() + (long) (preset.collapseSeconds.get() * 20)));
-        if (player != null) player.sendOverlayMessage(Component.translatable("aeolian.cave.cracking", preset.supportReach.get()));
+        if (player != null) player.sendOverlayMessage(Component.translatable("aeolian.cave.cracking"));
         return true;
     }
 

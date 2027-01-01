@@ -43,6 +43,9 @@ final class Avalanches {
     private static final int WAVE_TICKS = 2;
     private static final int COLUMNS_PER_STEP = 8;
     private static final int CLOUDS_PER_WAVE = 24;
+    /** The powder that can be seen from afar: one puff for this many moving columns, up to a limit for the sake of the frame rate. */
+    private static final int COLUMNS_PER_PUFF = 15;
+    private static final int MOST_PUFFS = 130;
     /** Blocks between two avalanches at the same time. */
     private static final int APART = 64;
     private static final int EXPLOSION_REACH = 5;
@@ -105,6 +108,10 @@ final class Avalanches {
                 box = box == null ? column : box.minmax(column);
             }
             for (int i = 0; i < Math.min(CLOUDS_PER_WAVE, moving.size()); i++) cloud(level, field, moving.get(level.getRandom().nextInt(moving.size())), 6);
+            for (int i = 0; i < Math.clamp(moving.size() / COLUMNS_PER_PUFF, 1, MOST_PUFFS); i++) {
+                Avalanche.Moving snow = moving.get(level.getRandom().nextInt(moving.size()));
+                level.sendParticles(ParticleTypes.CLOUD, true, false, snow.x() + 0.5, field.surface(snow.x(), snow.z()) / (double) SnowField.FULL + 1.6, snow.z() + 0.5, 10, 1.3, 1.1, 1.3, 0.06);
+            }
             Avalanche.Moving middle = moving.get(moving.size() / 2);
             level.playSound(null, middle.x(), field.surface(middle.x(), middle.z()) / SnowField.FULL, middle.z(), SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 4, 0.5F);
         }

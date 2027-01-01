@@ -1,6 +1,5 @@
 package dev.aeolian.earlygame;
 
-import dev.aeolian.core.AeolianConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -18,20 +17,32 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/** Step 11: soft iron fresh from the primitive furnace. Put it on rock and hammer it before it is cold. Cold, it is an iron lump again. */
+/** Soft metal fresh from the primitive furnace. Put iron on rock and steel on an anvil, and hammer it before it is cold and has to be heated again. */
 public final class GlowingClumpItem extends Item {
-    GlowingClumpItem(Properties properties) {
+    private final HotMetal metal;
+
+    GlowingClumpItem(Properties properties, HotMetal metal) {
         super(properties);
+        this.metal = metal;
     }
 
     static ItemStack fresh(Level level) {
-        return until(level.getGameTime() + AeolianConfig.preset().glowSeconds.get() * 20L);
+        return fresh(level, HotMetal.IRON);
+    }
+
+    static ItemStack fresh(Level level, HotMetal metal) {
+        return until(level.getGameTime() + metal.glowSeconds() * 20L, metal);
     }
 
     static ItemStack until(long coolsAt) {
-        ItemStack stack = Iron.GLOWING_CLUMP.toStack();
+        return until(coolsAt, HotMetal.IRON);
+    }
+
+    static ItemStack until(long coolsAt, HotMetal metal) {
+        ItemStack stack = new ItemStack(metal.glowing());
         stack.set(Iron.COOLS_AT.get(), coolsAt);
         return stack;
     }
@@ -48,35 +59,49 @@ public final class GlowingClumpItem extends Item {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         if (!(owner instanceof Player player)) return;
         // One from the creative inventory has no time yet.
-        if (!stack.has(Iron.COOLS_AT.get())) stack.set(Iron.COOLS_AT.get(), level.getGameTime() + AeolianConfig.preset().glowSeconds.get() * 20L);
+        if (!stack.has(Iron.COOLS_AT.get())) stack.set(Iron.COOLS_AT.get(), level.getGameTime() + metal.glowSeconds() * 20L);
         if (!isCold(stack, level)) return;
         Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) inventory.setItem(i, Iron.LUMP.toStack());
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) inventory.setItem(i, new ItemStack(metal.cold()));
         hiss(level, player.blockPosition());
-        player.sendOverlayMessage(Component.translatable("aeolian.iron.cold"));
+        player.sendOverlayMessage(Component.translatable(metal.goneCold()));
     }
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
         if (entity.level() instanceof ServerLevel level && isCold(stack, level)) {
-            entity.setItem(Iron.LUMP.toStack());
+            entity.setItem(new ItemStack(metal.cold()));
             hiss(level, entity.blockPosition());
         }
         return false;
     }
 
+    /** An anvil opens its screen before an item is asked, so steel has to come first. Any side of the anvil will do. */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return metal == HotMetal.STEEL && context.getLevel().getBlockState(context.getClickedPos()).is(metal.rests()) ? put(context) : InteractionResult.PASS;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
+        return put(context);
+    }
+
+    private InteractionResult put(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos().above();
         Player player = context.getPlayer();
-        if (context.getClickedFace() != Direction.UP || !level.getBlockState(context.getClickedPos()).is(EarlyGame.KNAPPING_STONES) || !level.getBlockState(pos).canBeReplaced()
-                || !Iron.CLUMP.get().defaultBlockState().canSurvive(level, pos)) {
-            if (player != null && !level.isClientSide()) player.sendOverlayMessage(Component.translatable("aeolian.iron.on_rock"));
+        BlockState clumpState = metal.clump().defaultBlockState();
+        if (metal == HotMetal.IRON && context.getClickedFace() != Direction.UP || !level.getBlockState(context.getClickedPos()).is(metal.rests()) || !clumpState.canSurvive(level, pos)) {
+            if (player != null && !level.isClientSide()) player.sendOverlayMessage(Component.translatable(metal.wrongPlace()));
+            return InteractionResult.FAIL;
+        }
+        if (!level.getBlockState(pos).canBeReplaced()) {
+            if (player != null && !level.isClientSide()) player.sendOverlayMessage(Component.translatable("aeolian.steel.no_room"));
             return InteractionResult.FAIL;
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        level.setBlock(pos, Iron.CLUMP.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(pos, clumpState, Block.UPDATE_ALL);
         if (level.getBlockEntity(pos) instanceof IronClumpBlockEntity clump) {
             clump.coolsAt = context.getItemInHand().getOrDefault(Iron.COOLS_AT.get(), level.getGameTime());
             clump.setChanged();

@@ -72,6 +72,11 @@ public final class WaterskinItem extends Item {
     }
 
     @Override
+    public void onUseTick(Level level, LivingEntity user, ItemStack skin, int ticksRemaining) {
+        Thirst.gulp(user, skin, ticksRemaining);
+    }
+
+    @Override
     public ItemStack finishUsingItem(ItemStack skin, Level level, LivingEntity user) {
         boolean clean = skin.has(EarlyGame.CLEAN_WATER.get());
         if (user instanceof ServerPlayer player && drinks(skin) > 0 && Thirst.drink(player, 1, clean)) set(skin, drinks(skin) - 1, clean);

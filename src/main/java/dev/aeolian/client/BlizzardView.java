@@ -7,12 +7,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
@@ -24,9 +20,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import org.jspecify.annotations.Nullable;
 
-/** What a blizzard looks and sounds like: white all around, snow flying sideways and howling wind. */
+/** What a blizzard looks like: white all around and snow flying sideways. {@link WindSound} makes it howl. */
 @EventBusSubscriber(modid = Aeolian.MOD_ID, value = Dist.CLIENT)
 final class BlizzardView {
     /** Blocks you can see in the open. */
@@ -36,9 +31,8 @@ final class BlizzardView {
     private static final int FLAKE_REACH = 14;
 
     /** 0 is clear, 1 is out in the middle of it. */
-    private static float strength;
+    static float strength;
     private static float before;
-    private static @Nullable Howl howl;
 
     private BlizzardView() {}
 
@@ -58,8 +52,6 @@ final class BlizzardView {
         before = strength;
         strength = Mth.approach(strength, target, CHANGE_PER_TICK);
         if (strength == 0) return;
-        if (howl == null || howl.isStopped()) minecraft.getSoundManager().play(howl = new Howl());
-
         Wind wind = Blizzard.wind(level);
         RandomSource random = level.getRandom();
         for (int i = (int) (FLAKES_PER_TICK * strength); i > 0; i--) {
@@ -100,27 +92,5 @@ final class BlizzardView {
         event.setRed(Mth.lerp(amount, event.getRed(), white * 0.94F));
         event.setGreen(Mth.lerp(amount, event.getGreen(), white * 0.97F));
         event.setBlue(Mth.lerp(amount, event.getBlue(), white));
-    }
-
-    private static final class Howl extends AbstractTickableSoundInstance {
-        private Howl() {
-            super(SoundEvents.ELYTRA_FLYING, SoundSource.WEATHER, SoundInstance.createUnseededRandom());
-            looping = true;
-            relative = true;
-            volume = 0.01F;
-        }
-
-        @Override
-        public void tick() {
-            if (strength == 0) {
-                stop();
-                return;
-            }
-            // Gusts.
-            double seconds = System.nanoTime() / 1e9;
-            float gust = (float) (Math.sin(seconds * 0.9) * 0.5 + Math.sin(seconds * 0.37) * 0.5);
-            volume = strength * (0.5F + 0.2F * gust);
-            pitch = 0.75F + 0.12F * gust;
-        }
     }
 }

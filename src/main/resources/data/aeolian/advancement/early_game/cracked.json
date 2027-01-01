@@ -1,0 +1,25 @@
+{
+  "parent": "aeolian:early_game/raw_steel",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_nugget"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.cracked.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.cracked.description"
+    },
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

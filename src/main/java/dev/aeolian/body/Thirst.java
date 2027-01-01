@@ -33,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
@@ -165,6 +166,11 @@ public final class Thirst {
             player.sendOverlayMessage(Component.translatable(ill ? "aeolian.water.ill" : "aeolian.water.lucky"));
         }
         return true;
+    }
+
+    /** Gulping while somebody drinks. The game only does this for items with a consumable component. */
+    public static void gulp(LivingEntity user, ItemStack stack, int ticksRemaining) {
+        if (Consumables.DEFAULT_DRINK.shouldEmitParticlesAndSounds(ticksRemaining)) Consumables.DEFAULT_DRINK.emitParticlesAndSounds(user.getRandom(), user, stack, 0);
     }
 
     /** The water the player is looking at, or null. A diver looks through it, and wants to open that chest. */

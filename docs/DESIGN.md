@@ -192,7 +192,15 @@ The original chain had loops (a knife needs a stick, an axe needs rope, rope nee
 | 10 | Copper pickaxe | Melt copper in the furnace, pour it into the mould, head + stick + rope |
 | 11 | Iron | Copper pickaxe on iron ore drops crumbs. 9 crumbs = 1 lump. The primitive furnace with charcoal only softens it into a glowing red clump; hammer it on a stone block (rubble hammer, several hits before it cools) = 1 wrought iron ingot |
 | 12 | Shears, cleaver | 2 ingots each |
-| 13 | Regular furnace, steel-age tools | Bellows + brick furnace; from here vanilla recipes take over |
+| 13 | Regular furnace, iron tools | Bellows + brick furnace; from here most vanilla recipes take over |
+| 14 | Anvil **(new, milestone 11)** | Vanilla recipe, 31 iron ingots |
+| 15 | Wind furnace | Brick furnace, bricks and iron, with a chimney, on an open and windy place |
+| 16 | Graphite, crucible | A new ore beside the deep coal seams, iron pickaxe; graphite + clay, fired on a campfire |
+| 17 | Raw steel | Iron and charcoal in the crucible, 8 minutes of good wind |
+| 18 | Steel | Heat it, hammer it on the anvil, quench it at the right moment |
+| 19 | Steel tools | From steel ingots, like the iron ones |
+| 20 | Diamonds | Steel pickaxe |
+| 21 | Diamond tools | Diamonds on a finished steel tool |
 
 - Punching a log costs half a heart and does nothing. Show a hint after the second time.
 - The wooden pickaxe still exists as a joke: it breaks on the first stone and the stone is unharmed. Remove the stone pickaxe recipe. **(changed)** Also replace the vanilla furnace recipe (cobblestone from a copper pickaxe would skip steps 11 and 13) and the vanilla copper pickaxe recipe (it skips the mould).
@@ -222,6 +230,18 @@ The original chain had loops (a knife needs a stick, an axe needs rope, rope nee
 - **Hammering:** right-click the top of any stone or cobblestone to put the clump there, then hit it 6 times with the rubble hammer, half a second each. It gets flatter as you go. If it turns cold on the stone, the lump comes back and the hits are lost.
 - **Bellows** stand beside a furnace, blast furnace or any other furnace of the game and pump on their own while iron is in it. Without them the iron stays in the furnace unmelted, and the game says why when you close it.
 - **Furnace:** 8 bricks around a wrought iron ingot. Clay turns to bricks on a campfire too, so no furnace is needed for the first one.
+
+**How steel works in detail (new, milestone 11).** Chosen by the user on 2026-12-30; why it is like this, and what still comes (firedamp, lava only in steel buckets), is in `docs/superpowers/specs/2026-12-30-steel-design.md`. All numbers are defaults from the config. The module `steel` rests without `earlygame`; without it, diamond ore and diamond tools follow the normal game.
+
+- **Wind furnace:** one block, with 3 vanilla brick blocks on top as the chimney and air above them. Draught is the strength of the wind plus 0.01 for each block the furnace stands above the average land within 32 blocks, 0.2 at most. Steel needs 0.75. The wind must come from at most 70 degrees beside the opening, and the 12 blocks in front must be free, the last one under open sky. With the wind module off, it only needs the fire.
+- **What it shows:** dull red fire is too weak, orange nearly enough, white is right. An empty hand names the one thing that is wrong, says whether the wind is picking up, and what comes next: crucible, fuel, light, the time to go, or the time until the batch is lost.
+- **A batch:** 4 iron ingots, 4 charcoal and a crucible. 8 minutes of enough draught make 4 raw steel, one charcoal or coal a minute. Once it has got hot, 60 seconds without draught or fire, all together, spoil it, and only the iron comes back. Only time with the land loaded counts. Sneaking with an empty hand takes out a crucible that isn't hot yet. A hot batch stays in, unless somebody breaks the furnace: that leaves the iron.
+- **Graphite** lies between height 0 and 40, always beside coal, only in newly generated land. An iron pickaxe breaks it.
+- **Forging:** like the glowing iron, but on an anvil, one piece at a time, with 8 hits. The finished piece goes into the inventory, yellow-hot, and the hammer rests for a second and a half, so that a button still held doesn't open the anvil. It cools for 30 seconds, and its name and colour change.
+- **Quenching:** click water, a water cauldron or a full clay pot, or throw it in. In the first 10 seconds it cracks and leaves 3 iron nuggets, from 10 to 20 it becomes a steel ingot, later it is raw steel again.
+- **Steel tools** lie between iron and diamond: 750 uses, speed 7, damage bonus 2.5, enchantability 12. They can't mine obsidian.
+- **Diamond ore** only breaks with a pickaxe of steel, or one that could mine obsidian. With anything else it stays whole and the game says why. Explosions leave it in place.
+- **Diamond tools:** the normal recipe with the finished steel tool in place of the sticks. Enchantments, the name and the like carry over, wear doesn't.
 
 ## 7. Animals and wool
 
@@ -431,3 +451,17 @@ Found in the playtest of milestone 8:
 | 79 | Land gets its snow only when the game knows who is there (2026-12-30) | The user woke up below 19 layers of snow. The game finds players and animals in a chunk only once the land two chunks around is loaded too, the visit waited for one. Nobody was lifted, and animals in new winter land suffocated as well |
 | 80 | Whoever hits a tree with something in the hand is told about the axe, not about bare hands | Report of the user, with a knife |
 | 81 | Both mods are under LGPL-3.0 with two additional terms, see `NOTICE` (2026-12-30) | Decision of the user: modpacks and changed versions are fine, claiming the mod as one's own is not |
+
+Found while building milestone 11:
+
+| # | Change | Why |
+|---|---|---|
+| 82 | The diamond block hidden in two rooms of a woodland mansion may be taken with an iron pickaxe | The progression test found it: 9 diamonds without steel. It is the same kind of luck as a chest (row 19). With `villageFinds = false` it drops nothing. |
+| 83 | `luckyFinds = false` also takes diamonds, obsidian and steel out of chests and trades, but not out of the blocks of a structure | They have a list of their own, `aeolian:skips_steel`. Mines and strongholds have natural diamond ore between their walls, and with one list for both it would have dropped nothing. |
+| 84 | A batch only cools once it has been hot | Lighting it in a calm would have used up the 60 seconds before anything had begun. A batch that never got hot comes back whole. |
+| 85 | Everything on a steel tool carries over to the diamond one, not only enchantments and the name | As with netherite in a smithing table. |
+| 86 | A hot batch can't be taken out by sneaking | The plan allowed it. Somebody who sneaks at the edge of a hill and only wants to ask how it is going would lose up to 8 minutes. |
+| 87 | **(user, 2026-12-31)** An advancement names the goal in at most 60 characters. How it is done stands in the guidebook, in JEI and in the hints on the spot | They explained whole steps, up to 206 characters. A game test keeps them short. |
+| 88 | **(user, 2026-12-31)** Messages and tooltips in the game say what is happening, not what to do about it | "This isn't supposed to be a very simple mod." The armour hint said that you would float without the chestplate, the tooltip from which weight on you sink. Solutions stand in the guidebook and JEI, which nobody has to open. Rows 24 and 25 stay as clues: fire cracks rock, logs burn away in the open. |
+| 89 | **(user, 2026-12-31)** Smoke in the open leans with the wind, and the wind can be heard outside, both by its strength. The wind furnace no longer names the direction | "You can't really see the wind", so nobody knew where the opening belongs. Dust in the air would be there all the time and hard to read in light wind, a weather vane one more block. Below a roof smoke rises straight. Indoors, in caves and under water the sound fades. The weather volume of the game turns it down. |
+| 90 | **(user, 2026-12-31)** An avalanche raises a cloud of powder that can be seen from far away, by how much snow is moving | The snow dust was only sent to players within 32 blocks. From the valley, where somebody could still get away, the slope seemed to move silently and thinly. |

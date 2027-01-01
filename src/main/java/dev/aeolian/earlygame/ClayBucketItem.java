@@ -54,6 +54,11 @@ public final class ClayBucketItem extends BucketItem {
     }
 
     @Override
+    public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
+        Thirst.gulp(user, stack, ticksRemaining);
+    }
+
+    @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
         if (!(user instanceof ServerPlayer player) || !Thirst.drink(player, ClayPotBlock.FULL, clean)) return stack;
         return ItemUtils.createFilledResult(stack, player, EarlyGame.CLAY_BUCKET.toStack());

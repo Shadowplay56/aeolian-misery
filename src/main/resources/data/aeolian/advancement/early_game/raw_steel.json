@@ -1,0 +1,31 @@
+{
+  "parent": "aeolian:early_game/crucible",
+  "display": {
+    "icon": {
+      "id": "aeolian:raw_steel"
+    },
+    "title": {
+      "translate": "advancements.aeolian.early_game.raw_steel.title"
+    },
+    "description": {
+      "translate": "advancements.aeolian.early_game.raw_steel.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aeolian:raw_steel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

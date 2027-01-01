@@ -8,6 +8,7 @@ import dev.aeolian.core.AeolianConfig.Part;
 import dev.aeolian.earlygame.EarlyGame;
 import dev.aeolian.earlygame.Iron;
 import dev.aeolian.food.Food;
+import dev.aeolian.steel.Steel;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -42,6 +43,13 @@ public final class AeolianJei implements IModPlugin {
             page(jei, "bad_air", Caves.CAGE_ITEM, Items.CANDLE);
         }
         if (AeolianConfig.enabled(Part.BODY)) page(jei, "clothing", Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
+        if (Steel.enabled()) {
+            page(jei, "graphite", Steel.GRAPHITE, Steel.GRAPHITE_ORE, Steel.DEEPSLATE_GRAPHITE_ORE);
+            page(jei, "wind_furnace", Steel.WIND_FURNACE_ITEM, Steel.FILLED_CRUCIBLE, Steel.RAW_STEEL);
+            page(jei, "forging", Steel.RAW_STEEL, Iron.GLOWING_STEEL, Steel.HOT_STEEL);
+            page(jei, "quenching", Steel.HOT_STEEL, Steel.STEEL_INGOT);
+            page(jei, "diamond_ore", Items.DIAMOND_ORE, Items.DEEPSLATE_DIAMOND_ORE, Items.DIAMOND);
+        }
         if (!AeolianConfig.enabled(Part.EARLYGAME)) return;
         page(jei, "sticks", Items.STICK);
         page(jei, "flint", Items.FLINT);

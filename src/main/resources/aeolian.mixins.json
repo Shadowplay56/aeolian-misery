@@ -18,6 +18,7 @@
   ],
   "client": [
     "LightmapRenderStateExtractorMixin",
+    "CampfireSmokeParticleMixin",
     "WeatherEffectRendererMixin"
   ],
   "injectors": {

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:diamond",
+    "minecraft:diamond_block",
+    "minecraft:obsidian",
+    "aeolian:raw_steel",
+    "aeolian:steel_ingot",
+    "aeolian:steel_pickaxe",
+    "aeolian:steel_axe",
+    "aeolian:steel_shovel",
+    "aeolian:steel_hoe",
+    "aeolian:steel_sword",
+    "aeolian:steel_spear"
+  ]
+}

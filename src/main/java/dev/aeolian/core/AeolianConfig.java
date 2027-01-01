@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class AeolianConfig {
     /** The independent parts of the mod. Each can be switched off, and the others must cope with that. */
     public enum Part {
-        WIND, SEASONS, SNOW, FIRE, WATER, EARLYGAME, ANIMALS, CAVES, BODY, FOOD,
+        WIND, SEASONS, SNOW, FIRE, WATER, EARLYGAME, STEEL, ANIMALS, CAVES, BODY, FOOD,
         // Only in Misery, see docs/MISERY.md.
         DARKNESS, WOUNDS, BURDEN, FATIGUE, HUNGER, HEAT, MONSTERS, FARMING, DEATH, IMAGINATION
     }
@@ -144,6 +144,21 @@ public final class AeolianConfig {
         public final ModConfigSpec.IntValue softenSeconds;
         public final ModConfigSpec.IntValue glowSeconds;
         public final ModConfigSpec.IntValue hammerHits;
+        public final ModConfigSpec.DoubleValue draughtNeeded;
+        public final ModConfigSpec.DoubleValue hillPerBlock;
+        public final ModConfigSpec.DoubleValue hillMost;
+        public final ModConfigSpec.IntValue draughtOpening;
+        public final ModConfigSpec.IntValue draughtClear;
+        public final ModConfigSpec.IntValue hillReach;
+        public final ModConfigSpec.IntValue firingMinutes;
+        public final ModConfigSpec.IntValue lullSeconds;
+        public final ModConfigSpec.IntValue fuelSeconds;
+        public final ModConfigSpec.IntValue steelPerBatch;
+        public final ModConfigSpec.IntValue steelHits;
+        public final ModConfigSpec.IntValue steelGlowSeconds;
+        public final ModConfigSpec.IntValue quenchFrom;
+        public final ModConfigSpec.IntValue quenchTo;
+        public final ModConfigSpec.IntValue crackNuggets;
         public final ModConfigSpec.DoubleValue carcassDays;
         public final ModConfigSpec.IntValue carcassCuts;
         public final ModConfigSpec.IntValue carcassMeat;
@@ -337,7 +352,7 @@ public final class AeolianConfig {
             fibreFromPlants = builder.comment("Chance of plant fibre from grass, ferns, vines and dead bushes cut with a knife.").defineInRange("fibreFromPlants", 0.6, 0, 1);
             bladesPerFlint = builder.defineInRange("bladesPerFlint", 2, 1, 64);
             punchDamage = builder.comment("Damage for punching a log without an axe. 1 is half a heart.").defineInRange("punchDamage", 1.0, 0, 100);
-            luckyFinds = builder.comment("Loot chests and villagers may hand out things that skip steps, such as iron tools.").define("luckyFinds", true);
+            luckyFinds = builder.comment("Loot chests and villagers may hand out things that skip steps, such as iron tools and diamonds.").define("luckyFinds", true);
             villageFinds = builder.comment("Blocks that came with a village or another structure may be taken and used even if they skip steps, such as planks, crafting tables and furnaces.").define("villageFinds", true);
             deadTreeSpacing = builder.comment("Deserts get one dead tree per square of this many chunks. Only for new land.").defineInRange("deadTreeSpacing", 7, 1, 64);
             builder.pop();
@@ -368,6 +383,24 @@ public final class AeolianConfig {
             softenSeconds = builder.comment("Seconds until a lump glows in the primitive furnace.").defineInRange("softenSeconds", 40, 1, 3600);
             glowSeconds = builder.comment("Seconds until it is cold again outside.").defineInRange("glowSeconds", 30, 1, 3600);
             hammerHits = builder.comment("Hits with the hammer, half a second each.").defineInRange("hammerHits", 6, 1, 100);
+            builder.pop();
+
+            builder.comment("The wind furnace turns iron into raw steel while the wind is strong enough.").push("steel");
+            draughtNeeded = builder.comment("Strength of the wind, plus the bonus of a hill, that steel takes. Wind goes from 0 to 1.").defineInRange("draughtNeeded", 0.75, 0, 2);
+            draughtOpening = builder.comment("Degrees the wind may be off the opening of the furnace.").defineInRange("draughtOpening", 70, 0, 180);
+            draughtClear = builder.comment("Blocks in front of the opening that must be free.").defineInRange("draughtClear", 12, 0, 64);
+            hillPerBlock = builder.comment("Bonus for each block the furnace stands above the average height of the land around.").defineInRange("hillPerBlock", 0.01, 0, 1);
+            hillMost = builder.comment("The highest bonus a hill gives.").defineInRange("hillMost", 0.2, 0, 1);
+            hillReach = builder.comment("How far the land around a furnace counts, in blocks to each side.").defineInRange("hillReach", 32, 1, 128);
+            firingMinutes = builder.comment("Minutes of enough wind until a batch is done.").defineInRange("firingMinutes", 8, 1, 1440);
+            lullSeconds = builder.comment("Seconds without enough wind or fuel, all together, after which a batch is lost.").defineInRange("lullSeconds", 60, 1, 86400);
+            fuelSeconds = builder.comment("Seconds a piece of charcoal or coal burns in the wind furnace. A block of coal burns nine times as long.").defineInRange("fuelSeconds", 60, 1, 86400);
+            steelPerBatch = builder.comment("Raw steel from one crucible.").defineInRange("steelPerBatch", 4, 1, 64);
+            steelHits = builder.comment("Hits with the hammer for one piece, half a second each.").defineInRange("steelHits", 8, 1, 100);
+            steelGlowSeconds = builder.comment("Seconds until hot steel is cold.").defineInRange("steelGlowSeconds", 30, 1, 3600);
+            quenchFrom = builder.comment("Forged steel that gets into water before this many seconds cracks.").defineInRange("quenchFrom", 10, 0, 3600);
+            quenchTo = builder.comment("From this many seconds on it stays soft. In between it becomes steel.").defineInRange("quenchTo", 20, 0, 3600);
+            crackNuggets = builder.comment("Iron nuggets left of a cracked piece.").defineInRange("crackNuggets", 3, 0, 64);
             builder.pop();
 
             builder.comment("Large animals leave a carcass. A knife gets some of the meat, a cleaver everything.").push("animals");
@@ -442,7 +475,7 @@ public final class AeolianConfig {
     public static final ModConfigSpec SPEC;
 
     private static final Map<Part, ModConfigSpec.BooleanValue> PARTS = new EnumMap<>(Part.class);
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSIONS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSIONS;
     private static final ModConfigSpec.ConfigValue<String> PRESET;
     private static final Map<String, Preset> PRESETS = new HashMap<>();
 
@@ -495,7 +528,7 @@ public final class AeolianConfig {
     private AeolianConfig() {}
 
     public static boolean enabled(Part part) {
-        return PARTS.get(part).get() && !OtherMods.replace(part);
+        return PARTS.get(part).get() && !OtherMods.replace(part) && (part != Part.STEEL || enabled(Part.EARLYGAME));
     }
 
     public static ModConfigSpec.BooleanValue toggle(Part part) {

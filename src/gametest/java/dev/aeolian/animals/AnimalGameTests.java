@@ -439,6 +439,11 @@ public final class AnimalGameTests {
         use(player);
         helper.assertTrue(player.isUsingItem(), "the player should drink");
         player.stopUsingItem();
+        for (ItemStack drink : List.of(skin, EarlyGame.CLAY_WATER_BUCKET.toStack(), EarlyGame.CLAY_CLEAN_WATER_BUCKET.toStack())) {
+            player.gulps = 0;
+            for (int left = drink.getUseDuration(player); left > 0; left--) drink.onUseTick(player.level(), player, left);
+            helper.assertTrue(player.gulps > 3, "drinking from " + drink + " should be heard: " + player.gulps);
+        }
         skin.getItem().finishUsingItem(skin, player.level(), player);
         helper.assertTrue(WaterskinItem.drinks(skin) == full - 1 && Thirst.water(player) == 10 + AeolianConfig.preset().waterPerDrink.get(), "one drink should be gone");
 

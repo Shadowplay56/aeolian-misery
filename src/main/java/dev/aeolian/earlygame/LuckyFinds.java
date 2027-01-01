@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.aeolian.Aeolian;
 import dev.aeolian.core.AeolianConfig;
 import dev.aeolian.core.PlacedBlocks;
+import dev.aeolian.steel.Steel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +34,8 @@ import org.jspecify.annotations.Nullable;
 final class LuckyFinds extends LootModifier {
     static final MapCodec<LuckyFinds> CODEC = RecordCodecBuilder.mapCodec(i -> codecStart(i).apply(i, LuckyFinds::new));
     static final TagKey<Item> SKIPS_STEPS = TagKey.create(Registries.ITEM, Aeolian.id("skips_steps"));
-
+    /** What skips steel. Only for chests and villagers: natural ore can lie between the walls of a mine, and that has to drop. */
+    private static final TagKey<Item> SKIPS_STEEL = TagKey.create(Registries.ITEM, Aeolian.id("skips_steel"));
     /** What the blocks of a village may drop only if village finds are on. */
     private static final TagKey<Item> VILLAGE_SKIPS = TagKey.create(Registries.ITEM, Aeolian.id("village_skips"));
     /** Blocks of a village that can be used only if village finds are on. */
@@ -51,6 +53,10 @@ final class LuckyFinds extends LootModifier {
         return CODEC;
     }
 
+    private static boolean isLucky(ItemStack stack) {
+        return stack.is(SKIPS_STEPS) || stack.is(SKIPS_STEEL) && Steel.enabled();
+    }
+
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         if (!EarlyGame.enabled()) return loot;
@@ -60,8 +66,10 @@ final class LuckyFinds extends LootModifier {
             if (AeolianConfig.preset().villageFinds.get() || origin == null) return loot;
             BlockPos pos = BlockPos.containing(origin);
             if (!pos.equals(ownBlock) && PlacedBlocks.isGenerated(context.getLevel(), pos)) loot.removeIf(stack -> stack.is(VILLAGE_SKIPS));
-        } else if (table.startsWith("entities/") || !AeolianConfig.preset().luckyFinds.get()) {
+        } else if (table.startsWith("entities/")) {
             loot.removeIf(stack -> stack.is(SKIPS_STEPS));
+        } else if (!AeolianConfig.preset().luckyFinds.get()) {
+            loot.removeIf(LuckyFinds::isLucky);
         }
         return loot;
     }
@@ -83,6 +91,6 @@ final class LuckyFinds extends LootModifier {
     @SubscribeEvent
     static void onTrade(PlayerInteractEvent.EntityInteract event) {
         if (event.getLevel().isClientSide() || !EarlyGame.enabled() || AeolianConfig.preset().luckyFinds.get() || !(event.getTarget() instanceof AbstractVillager villager)) return;
-        villager.getOffers().removeIf(offer -> offer.getResult().is(SKIPS_STEPS));
+        villager.getOffers().removeIf(offer -> isLucky(offer.getResult()));
     }
 }

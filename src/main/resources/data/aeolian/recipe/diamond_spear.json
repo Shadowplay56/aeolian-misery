@@ -1,0 +1,15 @@
+{
+  "type": "aeolian:steel_upgrade",
+  "category": "equipment",
+  "key": {
+    "D": "#minecraft:diamond_tool_materials",
+    "S": "aeolian:steel_spear"
+  },
+  "pattern": [
+    " D",
+    "S "
+  ],
+  "result": {
+    "id": "minecraft:diamond_spear"
+  }
+}

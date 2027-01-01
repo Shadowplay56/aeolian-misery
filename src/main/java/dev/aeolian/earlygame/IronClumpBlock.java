@@ -29,21 +29,24 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** A glowing clump of iron on a rock. Right-click it with the hammer; an empty hand picks it up again. */
+/** A glowing clump of iron on a rock, or of steel on an anvil. Right-click it with the hammer; an empty hand picks it up again. */
 public final class IronClumpBlock extends BaseEntityBlock {
     static final int STAGES = 3;
     /** From a lump to something like an ingot. */
     static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, STAGES - 1);
     private static final VoxelShape SHAPE = Block.column(8, 0, 5);
 
-    IronClumpBlock(Properties properties) {
+    final HotMetal metal;
+
+    IronClumpBlock(Properties properties, HotMetal metal) {
         super(properties);
+        this.metal = metal;
         registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
     }
 
     @Override
     protected MapCodec<IronClumpBlock> codec() {
-        return simpleCodec(IronClumpBlock::new);
+        return simpleCodec(properties -> new IronClumpBlock(properties, metal));
     }
 
     @Override

@@ -1,6 +1,8 @@
 package dev.aeolian.earlygame;
 
 import dev.aeolian.core.AeolianConfig;
+import dev.aeolian.steel.Steel;
+import dev.aeolian.steel.WindFurnaceBlock;
 import dev.aeolian.water.Rain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,7 +35,7 @@ public final class FireDrillItem extends Item {
     }
 
     private static boolean canLight(BlockState state) {
-        return CampfireBlock.canLight(state) || CandleBlock.canLight(state) || state.getBlock() instanceof PrimitiveFurnaceBlock && !state.getValue(BlockStateProperties.LIT) || state.is(BlockTags.LOGS_THAT_BURN);
+        return CampfireBlock.canLight(state) || CandleBlock.canLight(state) || (state.getBlock() instanceof PrimitiveFurnaceBlock || state.is(Steel.WIND_FURNACE)) && !state.getValue(BlockStateProperties.LIT) || state.is(BlockTags.LOGS_THAT_BURN);
     }
 
     @Override
@@ -81,16 +83,18 @@ public final class FireDrillItem extends Item {
     }
 
     /** Returns false, and says why, if it doesn't catch fire. */
-    static boolean light(ServerLevel level, BlockPos pos, ServerPlayer player) {
+    public static boolean light(ServerLevel level, BlockPos pos, ServerPlayer player) {
         if (level.isRainingAt(pos.above())) return fail(player, "aeolian.fire.too_wet");
         BlockState state = level.getBlockState(pos);
         if (state.is(BlockTags.LOGS_THAT_BURN) && Rain.isWet(level, pos)) return fail(player, "aeolian.fire.wet_logs");
         Hearth hearth = Hearth.of(level, pos);
         if (hearth != null && hearth.fuel <= 0) return fail(player, "aeolian.fire.no_fuel");
+        String problem = WindFurnaceBlock.whyNotLit(level, pos);
+        if (problem != null) return fail(player, problem);
         ItemStack tinder = findTinder(player);
         if (tinder.isEmpty() && !player.hasInfiniteMaterials()) return fail(player, "aeolian.fire.no_tinder");
         if (state.is(BlockTags.LOGS_THAT_BURN)) {
-            String problem = SmoulderingLogBlock.light(level, pos);
+            problem = SmoulderingLogBlock.light(level, pos);
             if (problem != null) return fail(player, problem);
             // To light a log you must reach it, so there is always a gap to close.
             player.sendSystemMessage(Component.translatable("aeolian.fire.cover_logs"));

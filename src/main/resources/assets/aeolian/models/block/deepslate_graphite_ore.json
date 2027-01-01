@@ -1,0 +1,7 @@
+{
+  "parent": "aeolian:block/ore",
+  "textures": {
+    "rock": "minecraft:block/deepslate",
+    "ore": "aeolian:block/graphite"
+  }
+}

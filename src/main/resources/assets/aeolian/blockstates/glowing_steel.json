@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "aeolian:block/glowing_iron_clump_1"
+    },
+    "stage=1": {
+      "model": "aeolian:block/glowing_iron_clump_2"
+    },
+    "stage=2": {
+      "model": "aeolian:block/glowing_iron_clump_3"
+    }
+  }
+}

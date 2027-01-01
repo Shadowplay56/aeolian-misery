@@ -2,6 +2,7 @@ package dev.aeolian.earlygame;
 
 import com.mojang.serialization.MapCodec;
 import dev.aeolian.core.AeolianConfig;
+import dev.aeolian.steel.Steel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
-/** Steps 8, 10 and 11: melts copper and softens iron over charcoal. Everything goes in and out by hand, there is no window. */
+/** Steps 8, 10 and 11: melts copper and softens iron and steel over charcoal. Everything goes in and out by hand, there is no window. */
 public final class PrimitiveFurnaceBlock extends BaseEntityBlock {
     /** What you see in the opening on top. */
     enum Content implements StringRepresentable {
@@ -89,16 +90,16 @@ public final class PrimitiveFurnaceBlock extends BaseEntityBlock {
         if (stack.is(EarlyGame.FIRE_DRILL)) return InteractionResult.PASS;
         boolean copper = stack.is(Items.RAW_COPPER) || stack.is(Items.COPPER_INGOT);
         boolean mould = stack.is(EarlyGame.PICKAXE_MOULD);
-        boolean iron = stack.is(Iron.LUMP);
+        HotMetal metal = stack.is(Iron.LUMP) ? HotMetal.IRON : stack.is(Steel.RAW_STEEL) ? HotMetal.STEEL : null;
         boolean fuel = level.fuelValues().isFuel(stack);
-        if (!copper && !mould && !iron && !fuel) return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
+        if (!copper && !mould && metal == null && !fuel) return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
         if (!(level instanceof ServerLevel server) || !(level.getBlockEntity(pos) instanceof PrimitiveFurnaceBlockEntity furnace)) return InteractionResult.SUCCESS;
 
-        if (copper || iron) {
-            if (furnace.hasOtherMetal(iron)) {
+        if (copper || metal != null) {
+            if (furnace.hasOtherMetal(metal)) {
                 say(player, Component.translatable("aeolian.furnace.other_metal"));
             } else {
-                if (iron ? furnace.addIron() : furnace.addCopper()) stack.consume(1, player);
+                if (metal != null ? furnace.addLump(metal) : furnace.addCopper()) stack.consume(1, player);
                 say(player, furnace.describe());
             }
         } else if (mould) {

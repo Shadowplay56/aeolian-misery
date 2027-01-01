@@ -1,0 +1,6 @@
+{
+  "parent": "aeolian:block/wind_furnace",
+  "textures": {
+    "front": "aeolian:block/wind_furnace_front_lit_2"
+  }
+}
