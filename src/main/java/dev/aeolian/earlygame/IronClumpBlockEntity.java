@@ -1,6 +1,7 @@
 package dev.aeolian.earlygame;
 
 import dev.aeolian.steel.HotSteelItem;
+import dev.aeolian.steel.Steel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -39,6 +40,7 @@ final class IronClumpBlockEntity extends BlockEntity {
     static void cool(Level level, BlockPos pos, BlockState state, IronClumpBlockEntity clump) {
         if (!(level instanceof ServerLevel server) || level.getGameTime() < clump.coolsAt) return;
         GlowingClumpItem.hiss(server, pos);
+        if (clump.metal() == HotMetal.STEEL) Steel.showLoss(server, pos);
         level.removeBlock(pos, false);
     }
 
@@ -79,7 +81,7 @@ final class IronClumpBlockEntity extends BlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level == null || gone) return;
         gone = true;
-        Block.popResource(level, pos, level.getGameTime() < coolsAt ? GlowingClumpItem.until(coolsAt, metal()) : new ItemStack(metal().cold()));
+        Block.popResource(level, pos, level.getGameTime() < coolsAt ? GlowingClumpItem.until(coolsAt, metal()) : metal().remains());
     }
 
     @Override

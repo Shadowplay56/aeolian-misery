@@ -5,9 +5,14 @@ import dev.aeolian.Aeolian;
 import dev.aeolian.core.AeolianConfig;
 import dev.aeolian.core.AeolianConfig.Part;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -15,6 +20,7 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -92,5 +98,22 @@ public final class Steel {
 
     public static boolean enabled() {
         return AeolianConfig.enabled(Part.STEEL);
+    }
+
+    /** What is left of a hot piece that went cold or was quenched too late, maybe nothing. */
+    public static ItemStack remains() {
+        return AeolianConfig.preset().ruinedIsLost.get() ? ItemStack.EMPTY : RAW_STEEL.toStack();
+    }
+
+    /** Away from anybody's hands a lost piece would just disappear, so those beside it get to know. */
+    public static void showLoss(ServerLevel level, BlockPos pos) {
+        if (!AeolianConfig.preset().ruinedIsLost.get()) return;
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 8, 0.15, 0.1, 0.15, 0.01);
+        for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(pos, 8)) player.sendOverlayMessage(ruined("cold"));
+    }
+
+    /** What the player reads about it. */
+    public static Component ruined(String how) {
+        return Component.translatable("aeolian.steel." + how + (AeolianConfig.preset().ruinedIsLost.get() ? "_lost" : ""));
     }
 }

@@ -20,7 +20,8 @@ class TextsTest {
 
     @Test
     void everyTextTheCodeAsksForIsThere() throws IOException {
-        Set<String> used = new TreeSet<>();
+        // The first three are put together by the code.
+        Set<String> used = new TreeSet<>(Set.of("aeolian.steel.soft_lost", "aeolian.steel.cold_lost", "aeolian.wind_furnace.spoilt_lost"));
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
                 String code = COMMENT.matcher(Files.readString(file)).replaceAll("");

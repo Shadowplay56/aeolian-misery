@@ -159,6 +159,7 @@ public final class AeolianConfig {
         public final ModConfigSpec.IntValue quenchFrom;
         public final ModConfigSpec.IntValue quenchTo;
         public final ModConfigSpec.IntValue crackNuggets;
+        public final ModConfigSpec.BooleanValue ruinedIsLost;
         public final ModConfigSpec.DoubleValue carcassDays;
         public final ModConfigSpec.IntValue carcassCuts;
         public final ModConfigSpec.IntValue carcassMeat;
@@ -401,6 +402,7 @@ public final class AeolianConfig {
             quenchFrom = builder.comment("Forged steel that gets into water before this many seconds cracks.").defineInRange("quenchFrom", 10, 0, 3600);
             quenchTo = builder.comment("From this many seconds on it stays soft. In between it becomes steel.").defineInRange("quenchTo", 20, 0, 3600);
             crackNuggets = builder.comment("Iron nuggets left of a cracked piece.").defineInRange("crackNuggets", 3, 0, 64);
+            ruinedIsLost = builder.comment("Whether steel that goes cold or is quenched too late is gone, and the iron of a lost batch with it. Otherwise the raw steel and the iron come back.").define("ruinedIsLost", false);
             builder.pop();
 
             builder.comment("Large animals leave a carcass. A knife gets some of the meat, a cleaver everything.").push("animals");

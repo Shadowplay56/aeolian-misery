@@ -76,6 +76,12 @@ public final class MiseryDefaults extends ModConfigSpec.Builder {
             Map.entry("iron.softenSeconds", 80),
             Map.entry("iron.glowSeconds", 20),
             Map.entry("iron.hammerHits", 10),
+            // Steel: more wind, for longer, half the time for quenching, and nothing is left of a mistake.
+            Map.entry("steel.draughtNeeded", 0.8),
+            Map.entry("steel.firingMinutes", 12),
+            Map.entry("steel.quenchTo", 15),
+            Map.entry("steel.crackNuggets", 0),
+            Map.entry("steel.ruinedIsLost", true),
             Map.entry("food.rawDays", 1),
             Map.entry("food.cookedDays", 4),
             Map.entry("food.cropDays", 12),

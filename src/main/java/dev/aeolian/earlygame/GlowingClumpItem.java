@@ -1,5 +1,6 @@
 package dev.aeolian.earlygame;
 
+import dev.aeolian.steel.Steel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -62,16 +63,17 @@ public final class GlowingClumpItem extends Item {
         if (!stack.has(Iron.COOLS_AT.get())) stack.set(Iron.COOLS_AT.get(), level.getGameTime() + metal.glowSeconds() * 20L);
         if (!isCold(stack, level)) return;
         Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) inventory.setItem(i, new ItemStack(metal.cold()));
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) inventory.setItem(i, metal.remains());
         hiss(level, player.blockPosition());
-        player.sendOverlayMessage(Component.translatable(metal.goneCold()));
+        player.sendOverlayMessage(metal.goneCold());
     }
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
         if (entity.level() instanceof ServerLevel level && isCold(stack, level)) {
-            entity.setItem(new ItemStack(metal.cold()));
+            entity.setItem(metal.remains());
             hiss(level, entity.blockPosition());
+            if (metal == HotMetal.STEEL) Steel.showLoss(level, entity.blockPosition());
         }
         return false;
     }

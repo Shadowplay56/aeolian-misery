@@ -59,7 +59,7 @@ public final class HotSteelItem extends Item {
         return switch (heat) {
             case YELLOW -> new ItemStack(Items.IRON_NUGGET, AeolianConfig.preset().crackNuggets.get());
             case CHERRY -> Steel.STEEL_INGOT.toStack();
-            case DULL, COLD -> Steel.RAW_STEEL.toStack();
+            case DULL, COLD -> Steel.remains();
         };
     }
 
@@ -69,7 +69,7 @@ public final class HotSteelItem extends Item {
         level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 12, 0.2, 0.1, 0.2, 0.03);
         if (heat == Heat.YELLOW) level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.8F, 0.7F);
         if (player != null) {
-            player.sendOverlayMessage(Component.translatable("aeolian.steel." + (heat == Heat.YELLOW ? "cracked" : heat == Heat.CHERRY ? "hard" : "soft")));
+            player.sendOverlayMessage(heat == Heat.YELLOW ? Component.translatable("aeolian.steel.cracked") : heat == Heat.CHERRY ? Component.translatable("aeolian.steel.hard") : Steel.ruined("soft"));
             if (heat == Heat.YELLOW) EarlyGame.award(player, "cracked");
         }
         return quenched(heat);
@@ -119,8 +119,8 @@ public final class HotSteelItem extends Item {
         show(stack, heat);
         if (heat != Heat.COLD) return;
         Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) inventory.setItem(i, Steel.RAW_STEEL.toStack());
-        player.sendOverlayMessage(Component.translatable("aeolian.steel.cold"));
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) inventory.setItem(i, Steel.remains());
+        player.sendOverlayMessage(Steel.ruined("cold"));
     }
 
     @Override
@@ -130,7 +130,8 @@ public final class HotSteelItem extends Item {
         if (entity.isInWater() || holdsWater(level.getBlockState(entity.blockPosition()))) {
             entity.setItem(quench(level, entity.blockPosition(), stack, entity.getOwner() instanceof ServerPlayer player ? player : null));
         } else if (heat == Heat.COLD) {
-            entity.setItem(Steel.RAW_STEEL.toStack());
+            entity.setItem(Steel.remains());
+            Steel.showLoss(level, entity.blockPosition());
         } else if (stack.getOrDefault(Steel.HEAT.get(), -1) != heat.ordinal()) {
             // A new stack, because the game only sends the item of an entity when it is another one.
             ItemStack now = stack.copy();

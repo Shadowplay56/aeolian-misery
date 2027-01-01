@@ -88,4 +88,36 @@ class DraughtTest {
         assertTrue(hill <= 35, "longest calm on a hill: " + hill + " minutes");
         assertTrue(hill < flat - 10, "a hill should be worth it: " + hill + " and " + flat + " minutes");
     }
+
+    /** Misery: 0.8 and 12 minutes. The longest time in which no batch can be started that succeeds, in minutes, over 100 seeds and a year. */
+    private static double longestWaitInMisery(double height) {
+        Draught.Limits limits = new Draught.Limits(0.8, 70, 0.01, 0.2);
+        int steps = (int) (96 / STEP);
+        double stepMinutes = STEP * MINUTES_PER_DAY;
+        double longest = 0;
+        for (long seed = 0; seed < 100; seed++) {
+            Wind[] year = new Wind[steps];
+            for (int i = 0; i < steps; i++) year[i] = Wind.prevailing(seed, i * STEP, 96, 30, 20, 0.6, 0.3);
+            double wait = 0;
+            for (int start = 0; start < steps - 100; start++) {
+                double opening = Math.round((year[start].degrees() + 180) / 90) * 90;
+                int fired = 0;
+                int lull = 0;
+                for (int i = start; fired * stepMinutes < 12 && lull * stepMinutes < 1; i++) {
+                    if (of(year[i], opening, true, true, height, limits).fault() == Fault.NONE) fired++;
+                    else lull++;
+                }
+                wait = lull * stepMinutes < 1 ? 0 : wait + stepMinutes;
+                longest = Math.max(longest, wait);
+            }
+        }
+        return longest;
+    }
+
+    @Test
+    void steelStaysPossibleInMisery() {
+        double flat = longestWaitInMisery(0);
+        double hill = longestWaitInMisery(20);
+        assertTrue(flat <= 66 && hill <= 49, "longest wait in minutes: flat " + flat + ", hill " + hill);
+    }
 }

@@ -101,6 +101,12 @@ public final class SteelGameTests {
         TESTS.put("steel_rests_without_the_early_game", SteelGameTests::rests);
     }
 
+    /** Those that run with the numbers of Misery. */
+    public static final Map<String, Consumer<GameTestHelper>> MISERY = Map.of(
+            "misery_ruined_steel_is_gone", SteelGameTests::ruined,
+            "misery_cold_steel_is_gone_everywhere", SteelGameTests::coldEverywhere,
+            "misery_a_lost_batch_takes_its_iron", helper -> onLand(helper, SteelGameTests::lostBatch));
+
     private SteelGameTests() {}
 
     /** What this grid of 3 by 3 gives. Null is an empty slot. */
@@ -976,6 +982,93 @@ public final class SteelGameTests {
             } finally {
                 AeolianConfig.toggle(part).set(true);
             }
+        }
+        helper.succeed();
+    }
+
+    // --- Misery
+
+    private static void ruined(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TestPlayer player = new TestPlayer(helper);
+        BlockPos water = helper.absolutePos(SPOT);
+        level.setBlockAndUpdate(water, Blocks.WATER_CAULDRON.defaultBlockState());
+        record Case(int seconds, boolean hard, String says) {}
+        for (Case at : List.of(new Case(0, false, "cracked"), new Case(9, false, "cracked"), new Case(10, true, "hard"), new Case(14, true, "hard"), new Case(15, false, "soft_lost"), new Case(40, false, "soft_lost"))) {
+            player.getInventory().clearContent();
+            quench(player, water, at.seconds);
+            helper.assertValueEqual(player.count(Steel.STEEL_INGOT), at.hard ? 1 : 0, "steel after " + at.seconds + " seconds");
+            if (!at.hard) helper.assertTrue(player.getInventory().isEmpty(), "nothing should be left after " + at.seconds + " seconds");
+            helper.assertValueEqual(player.messages.getLast(), "aeolian.steel." + at.says, "message after " + at.seconds + " seconds");
+        }
+        helper.succeed();
+    }
+
+    /** A piece from the furnace and one from the anvil, in the hand, on the ground and on the anvil. */
+    private static void coldEverywhere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TestPlayer player = new TestPlayer(helper);
+        BlockPos pos = helper.absolutePos(SPOT);
+        ItemStack glowing = Iron.GLOWING_STEEL.toStack();
+        glowing.set(Iron.COOLS_AT.get(), level.getGameTime());
+        for (ItemStack cold : List.of(glowing, hot(level, 30))) {
+            ItemStack held = cold.copy();
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
+            held.getItem().inventoryTick(held, level, player, null);
+            helper.assertTrue(player.getInventory().isEmpty(), cold + " should be gone from the hand, not " + player.getMainHandItem());
+            helper.assertValueEqual(player.messages.getLast(), "aeolian.steel.cold_lost", "message for " + cold);
+        }
+        List<ItemEntity> thrown = Stream.of(glowing, hot(level, 30)).map(cold -> new ItemEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, cold.copy(), 0, 0, 0)).toList();
+        thrown.forEach(level::addFreshEntity);
+
+        BlockPos anvil = pos.offset(-2, 0, 0);
+        level.setBlockAndUpdate(anvil, Blocks.ANVIL.defaultBlockState());
+        ItemStack warm = glowing.copy();
+        warm.set(Iron.COOLS_AT.get(), level.getGameTime() + 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, warm);
+        player.click(anvil);
+        helper.assertTrue(level.getBlockState(anvil.above()).is(Iron.STEEL_CLUMP), "it should lie on the anvil");
+        helper.runAfterDelay(6, () -> {
+            for (ItemEntity entity : thrown) helper.assertTrue(entity.isRemoved(), "it should be gone from the ground, not " + entity.getItem());
+            helper.assertTrue(level.getBlockState(anvil.above()).isAir(), "it should be gone from the anvil");
+            helper.assertValueEqual(EarlyGameTests.dropsNear(helper, pos, 4).size(), 0, "things on the ground");
+            helper.assertFalse(player.has(Steel.RAW_STEEL.get()), "no raw steel should come back");
+            helper.succeed();
+        });
+    }
+
+    private static void lostBatch(GameTestHelper helper, BlockPos pos) {
+        ServerLevel level = helper.getLevel();
+        TestPlayer player = new TestPlayer(helper);
+        WindFurnaceBlockEntity furnace = fire(helper, player, pos, 12);
+        burn(furnace, 719);
+        ask(player, pos);
+        helper.assertTrue(player.getInventory().isEmpty(), "nothing to take after 719 seconds");
+        burn(furnace, 1);
+        ask(player, pos);
+        helper.assertValueEqual(player.count(Steel.RAW_STEEL), 4, "raw steel after 720 seconds");
+
+        player.getInventory().clearContent();
+        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        furnace = fire(helper, player, pos, 12);
+        burn(furnace, 400);
+        blow(level, WEAK);
+        burn(furnace, 60);
+        helper.assertValueEqual(ask(player, pos), "aeolian.wind_furnace.spoilt_lost", "what it says after a minute of calm");
+        helper.assertTrue(player.getInventory().isEmpty(), "the iron should be lost with the batch");
+        helper.assertTrue(furnace.fill() == null, "it should take the next crucible");
+        furnace.takeOut();
+
+        blow(level, GOOD);
+        for (int seconds : List.of(0, 1, 719)) {
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            burn(fire(helper, player, pos, 12), seconds);
+            level.destroyBlock(pos, true);
+            List<ItemStack> drops = EarlyGameTests.dropsNear(helper, pos, 2);
+            helper.assertValueEqual(EarlyGameTests.count(drops, Steel.WIND_FURNACE_ITEM), 1, "the furnace itself");
+            helper.assertValueEqual(EarlyGameTests.count(drops, Steel.FILLED_CRUCIBLE), seconds == 0 ? 1 : 0, "a crucible that was hot for " + seconds + " seconds");
+            helper.assertValueEqual(drops.size(), seconds == 0 ? 2 : 1, "stacks on the ground after " + seconds + " seconds");
         }
         helper.succeed();
     }

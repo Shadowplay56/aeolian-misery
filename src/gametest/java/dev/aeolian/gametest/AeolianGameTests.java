@@ -90,6 +90,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = Aeolian.MOD_ID)
 public final class AeolianGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
+    private static final Map<String, Consumer<GameTestHelper>> MISERY = new LinkedHashMap<>();
 
     static {
         TESTS.put("calendar_follows_clock_and_never_runs_back", AeolianGameTests::calendar);
@@ -109,6 +110,8 @@ public final class AeolianGameTests {
         TESTS.putAll(EarlyGameTests.TESTS);
         TESTS.putAll(IronGameTests.TESTS);
         TESTS.putAll(SteelGameTests.TESTS);
+        MISERY.putAll(MiseryGameTests.TESTS);
+        MISERY.putAll(SteelGameTests.MISERY);
         TESTS.putAll(FellingGameTests.TESTS);
         TESTS.putAll(ProgressionGameTests.TESTS);
         TESTS.putAll(ThirstGameTests.TESTS);
@@ -140,7 +143,7 @@ public final class AeolianGameTests {
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, helper -> TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), whenAwake(test))));
-        event.register(Registries.TEST_FUNCTION, helper -> MiseryGameTests.TESTS.forEach((name, test) -> helper.register(Aeolian.id(name), whenAwake(test))));
+        event.register(Registries.TEST_FUNCTION, helper -> MISERY.forEach((name, test) -> helper.register(Aeolian.id(name), whenAwake(test))));
         event.register(Registries.TEST_ENVIRONMENT_DEFINITION_TYPE, helper -> helper.register(Aeolian.id("misery"), MiseryEnvironment.CODEC));
     }
 
@@ -165,7 +168,7 @@ public final class AeolianGameTests {
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
         register(event, event.registerEnvironment(Aeolian.id("default")), TESTS);
-        register(event, event.registerEnvironment(Aeolian.id("misery"), MiseryEnvironment.INSTANCE), MiseryGameTests.TESTS);
+        register(event, event.registerEnvironment(Aeolian.id("misery"), MiseryEnvironment.INSTANCE), MISERY);
     }
 
     private static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Map<String, Consumer<GameTestHelper>> tests) {

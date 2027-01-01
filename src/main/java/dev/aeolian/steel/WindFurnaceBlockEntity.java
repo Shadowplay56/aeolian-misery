@@ -126,14 +126,19 @@ final class WindFurnaceBlockEntity extends BlockEntity {
         ItemStack result = switch (content) {
             case NOTHING -> ItemStack.EMPTY;
             case STEEL -> Steel.RAW_STEEL.toStack(AeolianConfig.preset().steelPerBatch.get());
-            case SPOILT -> new ItemStack(Items.IRON_INGOT, IRON);
-            case BATCH -> fired == 0 ? Steel.FILLED_CRUCIBLE.toStack() : new ItemStack(Items.IRON_INGOT, IRON);
+            case SPOILT -> iron();
+            case BATCH -> fired == 0 ? Steel.FILLED_CRUCIBLE.toStack() : iron();
         };
         content = Content.NOTHING;
         fired = 0;
         lull = 0;
         setChanged();
         return result;
+    }
+
+    /** What is left of a lost batch. */
+    private static ItemStack iron() {
+        return AeolianConfig.preset().ruinedIsLost.get() ? ItemStack.EMPTY : new ItemStack(Items.IRON_INGOT, IRON);
     }
 
     @Override
@@ -143,8 +148,8 @@ final class WindFurnaceBlockEntity extends BlockEntity {
 
     /** How it is doing: the one thing that is wrong, where the wind is going, and what comes next or how long it still takes. */
     Component describe() {
-        if (isFinished()) return say(content.getSerializedName());
         AeolianConfig.Preset preset = AeolianConfig.preset();
+        if (isFinished()) return say(content == Content.SPOILT && preset.ruinedIsLost.get() ? "spoilt_lost" : content.getSerializedName());
         boolean lit = getBlockState().getValue(WindFurnaceBlock.LIT);
         Component lost = say("lost", clock(preset.lullSeconds.get() - lull));
         if (isHot() && !lit) return say("unlit").append(" ").append(lost);
