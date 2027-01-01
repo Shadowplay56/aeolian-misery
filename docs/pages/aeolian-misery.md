@@ -15,9 +15,10 @@ It is meant to be as hard as Better Than Wolves, and still fair. Every danger ha
 - **Farming:** Crops grow at a quarter of the speed and use up the soil.
 - **Fire:** In a closed room it uses up the air. Leave a door or a hole in the roof.
 - **Sleep:** A night costs food and water. Not sleeping is worse: stay awake too long and you may hear and see things that aren't there. You can switch this off in the settings.
+- **Steel:** It forgives nothing. A piece that goes cold, cracks or gets into the water too late is gone, and a batch that goes cold in the furnace takes its iron with it.
 - **Death:** You wake up weak and far from where the world begins, and nobody tells you where. Beds don't change that.
 
-The first time something happens to you, the chat says what it is and what helps.
+The first time something happens to you, the chat says what it is. What helps is in the guidebook, or for you to find out.
 
 ## The world
 
@@ -52,6 +53,10 @@ Every number of the balance is in `config/aeolian-misery-server.toml`, with an e
 - **Snow! Real Magic!:** Set `forceVanillaIceSnowLogic: true` in its config.
 - **Dynamic Trees** fells its own trees. You still need an axe.
 - **Tried without trouble:** Sodium, Iris, Lithium, Distant Horizons, ModernFix, FerriteCore, Jade, AppleSkin, Supplementaries, Carry On, Waystones, Terralith, Tectonic, Biomes O' Plenty and others.
+
+## Updates
+
+The main menu and the list of mods show when there is a new version. For that, NeoForge asks GitHub for the newest version number when the game starts. `versionCheck = false` in `config/fml.toml` switches it off.
 
 ## How it was made
 

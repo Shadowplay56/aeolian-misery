@@ -45,6 +45,10 @@ Every number of the balance is in `config/aeolian-server.toml`, with an explanat
 - **Dynamic Trees** fells its own trees. You still need an axe.
 - **Tried without trouble:** Sodium, Iris, Lithium, Distant Horizons, ModernFix, FerriteCore, Jade, AppleSkin, Supplementaries, Carry On, Waystones, Terralith, Tectonic, Biomes O' Plenty and others.
 
+## Updates
+
+The main menu and the list of mods show when there is a new version. For that, NeoForge asks GitHub for the newest version number when the game starts. `versionCheck = false` in `config/fml.toml` switches it off.
+
 ## How it was made
 
 The code, the textures and most of the texts were generated with AI (Claude by Anthropic). The ideas, the decisions and the playtesting are mine. No code or assets of other mods are used. Ideas for the slow early game come from Better Than Wolves.

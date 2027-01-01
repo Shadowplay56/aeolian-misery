@@ -8,7 +8,7 @@ mod never changes because of it.
 ## Rules for the rules
 
 1. It must be possible to win. Every danger has something a careful player can do about it. A start in the middle of an ice desert breaks this, so the game says so and offers another world.
-2. Every death has a cause the player could see: a message the first time, an icon, a bar or a sound.
+2. Every death has a cause the player could see: a message the first time, an icon, a bar or a sound. It says what happens, not what helps: that is in the guidebook (the user, 2026-12-31: "This isn't supposed to be a very simple mod").
 3. Real beats arbitrary. No monster in the dark that eats you: you stumble, because you can't see where you step.
 4. Better Than Wolves is a source of ideas only. No code and no assets.
 
@@ -36,6 +36,17 @@ mod never changes because of it.
 
 And with the switches that were there before: a fire in a closed room uses up the air (`caves`), and nearly all numbers are harsher.
 Loot chests and villages no longer hand out things that skip steps.
+
+## Steel (2027-01-01, by the user's rule)
+
+"For Misery, make sure it gets destroyed if you do not do it correctly."
+
+- From the moment a glowing piece is out of the primitive furnace: if it goes cold, in the hand, on the ground, on the anvil or in a chest, or is quenched too early or too late, nothing is left of it. In the normal mod raw steel or a few nuggets come back.
+- A batch that is lost in the wind furnace takes its 4 iron ingots with it. So does breaking the furnace while the batch is hot, or that would be the way around it.
+- Raw steel waits for ever, and a piece that never left the primitive furnace is not lost. Nobody could see that as their mistake.
+- Draught 0.8 instead of 0.75, 12 minutes instead of 8, cherry-red for 5 seconds instead of 10. All are defaults in `MiseryDefaults`; `steel.ruinedIsLost` is the only new setting.
+- It stays possible: over 100 seeds and a year each, the longest wait until a batch can be started that succeeds is 48 minutes on a hill of 20 blocks and 65 on flat land (`DraughtTest`). On flat land the wind is only strong for about 20 minutes at a time, so whoever lights the furnace late loses the batch.
+- A piece that is lost on the ground or on the anvil would just disappear. Smoke rises, and everybody within 8 blocks reads why.
 
 ## A start nobody survives
 
@@ -90,8 +101,8 @@ The user's idea: whoever doesn't sleep starts to hear things, subtly. Rules for 
 
 ## What was checked
 
-- 26 game tests, one or more for each rule (`MiseryGameTests`), beside the 178 of the normal rules, which run with the numbers of the normal mod.
-- `./gradlew runGameTestServer -Phard` plays the 178 with the numbers and rules of Misery. **38 fail, and may:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
+- 29 game tests, one or more for each rule (`MiseryGameTests`, and three in `SteelGameTests`), beside the 223 of the normal rules, which run with the numbers of the normal mod.
+- `./gradlew runGameTestServer -Phard` plays the 223 with the numbers and rules of Misery. **52 fail, and may** (14 of them about steel)**:** judged by what each says, they name a number or a rule of the normal mod, or build something that fits only its numbers, like a shaft up to height 0. Compare the list after changing a number. The way from bare hands to iron (`steps_1_to_13...`) must always pass.
 - Looked at in a real client: noon, midnight with and without a moon, a cave, torches in the hand, on the ground and in the rain, all bars and icons, eyelids, bandaging, used-up soil, nine deaths and where they led (always on land), the debug screen.
 - Two real clients over a network connection on one PC: one sees the torch of the other, and gets their own illness, load and speed.
 - Imagination, in a real client: all four kinds, from behind and at the right distance, the thought only after looking there, the figure gone after a look. How it sounds and feels, and two players side by side, only people can tell.

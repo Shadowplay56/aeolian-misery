@@ -82,6 +82,8 @@ tasks.named('jar') {
     from(['COPYING', 'COPYING.LESSER', 'NOTICE']) { into 'META-INF' }
 }
 tasks.named('test') {
+    // ReleaseTest and TextsTest read these, and would not run again after a change.
+    inputs.files('update.json', 'gradle.properties', 'src/main/resources/assets/aeolian/lang/en_us.json')
     useJUnitPlatform()
     systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
 }

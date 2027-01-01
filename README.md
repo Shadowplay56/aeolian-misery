@@ -17,10 +17,11 @@ It is meant to be as hard as Better Than Wolves, and still fair: every danger ha
 - **Monsters** are stronger and come to noise and blood. Zombies break doors and dig through everything softer than stone. Creepers hardly hiss. Wolves hunt people in winter.
 - **Farming.** Crops grow at a quarter of the speed and use up the soil. Bone meal only feeds the soil. Wild animals run away until you feed them.
 - **Fire** in a closed room uses up the air. Leave a door or a hole in the roof.
+- **Steel** forgives nothing. A piece that goes cold, cracks or gets into the water too late is gone, and a batch that goes cold in the wind furnace takes its iron with it.
 - **Death.** You wake up weak, 800 to 2000 blocks from where the world begins, and nobody tells you where. Beds don't change that.
 - Nearly every number of the normal mod is harsher as well: colder winters, weaker ceilings, thinner ice, less from every plant, rock and animal.
 
-The first time something happens to you, the chat says what it is and what helps. Two bars above your hearts show how tired you are and how heavy your load is. On Peaceful the rules about the body and the monsters rest.
+The first time something happens to you, the chat says what it is. What helps is in the guidebook, or for you to find out. Two bars above your hearts show how tired you are and how heavy your load is. On Peaceful the rules about the body and the monsters rest.
 
 **The first day:** find a place with trees, not snow. Make a fire and boil water before it gets dark. Build a closed hut with a door, and stay in it at night. Collect plant fibre, because four of them make a bandage.
 
@@ -29,6 +30,8 @@ The first time something happens to you, the chat says what it is and what helps
 ## Installing
 
 Download the jar from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/aeolian-misery) or the [releases](../../releases) and put it into the `mods` folder. You need Minecraft 26.1.2 with NeoForge 26.1.2.130 or later. In multiplayer, the server and every player need the mod. JEI is optional and gets pages for everything that is done by hand.
+
+When the game starts, NeoForge compares the version with the newest one on GitHub. If there is a newer one, the Mods button in the main menu and the list of mods show it. `versionCheck = false` in `config/fml.toml` switches that off for all mods.
 
 ## The world, as in the normal mod
 
